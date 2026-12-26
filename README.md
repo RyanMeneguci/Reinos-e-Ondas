@@ -2,6 +2,6 @@
 
 Tower defense medieval com peças de terreno, inspirado em Kingdomino.
 
-Jogue em: https://ryanmeneguci.github.io/reinos-e-ondas/
+Jogue em: https://ryanmeneguci.github.io/Reinos-e-Ondas/
 
 No celular, abra o link e use "Adicionar à tela inicial" para instalar como app.
