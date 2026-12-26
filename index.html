@@ -224,8 +224,9 @@ const cv=$('board'),ctx=cv.getContext('2d'),ecv=$('ecv'),ectx=ecv.getContext('2d
 let S=null,cs=60;
 /* ---------- visual isométrico ---------- */
 const ISO=.522,IK={k:1,ox:0,oy:0,W:0};
-const TM={campo:{h:.6406,yl:.2335},castelo:{h:.7094,yl:.3414},deserto:{h:.6281,yl:.2604},floresta:{h:.6844,yl:.3182},grama:{h:.6281,yl:.2609},lago:{h:.6281,yl:.2609},montanha:{h:.6781,yl:.3093},pasto:{h:.6281,yl:.2609},portao:{h:.725,yl:.3568},sombria:{h:.6937,yl:.3282}};
+const TM={campo:{h:.6406,yl:.2635},castelo:{h:.7094,yl:.3414},deserto:{h:.6281,yl:.2604},floresta:{h:.6844,yl:.3182},grama:{h:.6281,yl:.2609},lago:{h:.6281,yl:.2609},montanha:{h:.6781,yl:.3093},pasto:{h:.6281,yl:.2609},portao:{h:.725,yl:.3568},sombria:{h:.6937,yl:.3282}};
 const IMG={},TC={};let tcW=0;
+const ANI={campo:{},pasto:{},sombria:{},floresta:{},lago:{}};for(const n in ANI){const i=new Image();i.src='assets/'+n+'_anim.webp';ANI[n].img=i}
 for(const n in TM){const i=new Image();i.onload=()=>{tcW=0;draw()};i.src='assets/'+n+'.webp';IMG[n]=i}
 const SPRT={soldado:{f:{src:'gob_f',n:24,w:114,h:128,foot:125},b:{src:'gob_b',n:34,w:114,h:128,foot:126}},
  ogro:{f:{src:'ogro_f',n:36,w:122,h:128,foot:126},b:{src:'ogro_b',n:40,w:115,h:128,foot:126}},cavaleiro:{f:{src:'cavaleiro_f',n:40,w:113,h:128,foot:126}},batedor:{f:{src:'batedor_f',n:24,w:123,h:128,foot:125},b:{src:'batedor_b',n:29,w:118,h:128,foot:125}},
@@ -300,7 +301,7 @@ const flatT=g=>{const d=devicePixelRatio||1;g.setTransform(d,0,0,d,0,0)};
 function tileImg(n){const i=IMG[n];if(!i||!i.complete||!i.naturalWidth)return null;const d=devicePixelRatio||1,W=Math.round(IK.W*d);
  if(tcW!==W){for(const k in TC)delete TC[k];tcW=W}
  if(!TC[n]){const c=document.createElement('canvas');c.width=W;c.height=Math.round(W*TM[n].h);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(i,0,0,c.width,c.height);TC[n]=c}return TC[n]}
-function drawTile(g,n,gx,gy,al=1,dy=0){const c=tileImg(n);if(!c)return;const[cx,cy]=P((gx+.5)*cs,(gy+.5)*cs),W=IK.W;g.globalAlpha=al;const sw=SWAY[n];if(sw&&!g.noSway){const k=sw[0]*Math.sin(performance.now()/1000*sw[1]*2+gx*1.7+gy*.9);g.save();g.transform(1,0,-k,1,k*cy,0);g.drawImage(c,cx-W/2,cy-TM[n].yl*W+dy,W,W*TM[n].h);g.restore()}else g.drawImage(c,cx-W/2,cy-TM[n].yl*W+dy,W,W*TM[n].h);g.globalAlpha=1}
+function drawTile(g,n,gx,gy,al=1,dy=0){const c=tileImg(n);if(!c)return;const[cx,cy]=P((gx+.5)*cs,(gy+.5)*cs),W=IK.W;g.globalAlpha=al;const an=ANI[n]&&ANI[n].img;if(an&&an.complete&&an.naturalWidth&&!g.noSway){const fw=an.naturalWidth/8,fh=an.naturalHeight/10,fi=Math.floor(performance.now()/100+gx*7+gy*13)%80,X=cx-W/2-.08*W,Y=cy-TM[n].yl*W-.35*W+dy;g.drawImage(an,fi%8*fw,(fi/8|0)*fh,fw,fh,X,Y,W*fw/240,W*fh/240);g.globalAlpha=1;return}const sw=SWAY[n];if(sw&&!g.noSway){const k=sw[0]*Math.sin(performance.now()/1000*sw[1]*2+gx*1.7+gy*.9);g.save();g.transform(1,0,-k,1,k*cy,0);g.drawImage(c,cx-W/2,cy-TM[n].yl*W+dy,W,W*TM[n].h);g.restore()}else g.drawImage(c,cx-W/2,cy-TM[n].yl*W+dy,W,W*TM[n].h);g.globalAlpha=1}
 function isoBoard(g){const gs=S.ev?[]:gates().map(p=>(p.y+1+p.o[1])*G+(p.x+1+p.o[0]));let pv=null;
  if(!S.ev&&S.phase==='draft'&&S.mine&&S.hover){const c2=cellsFor(...S.hover,S.rot);pv=new Map(c2.map(([a,b],i)=>[(b+1)*G+a+1,S.mine.h[i]]))}
  const order=[];for(let y=0;y<G;y++)for(let x=0;x<G;x++)order.push([x,y]);order.sort((a,b)=>a[0]+a[1]-b[0]-b[1]||a[0]-b[0]);
