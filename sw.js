@@ -1,6 +1,6 @@
-const C="lista-natal-v3";
-const F=["./","index.html","manifest.webmanifest","icon-192.png","icon-512.png"];
-self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
-self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;
-  e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp));return r}).catch(()=>caches.match(e.request)))});
+const V='reinos-v1';
+const FILES=['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'assets/batedor_b.webp', 'assets/batedor_f.webp', 'assets/campo.webp', 'assets/castelo.webp', 'assets/cavaleiro_f.webp', 'assets/chefe_b.webp', 'assets/chefe_f.webp', 'assets/deserto.webp', 'assets/espectro_b.webp', 'assets/espectro_f.webp', 'assets/floresta.webp', 'assets/gob_b.webp', 'assets/gob_f.webp', 'assets/grama.webp', 'assets/lago.webp', 'assets/montanha.webp', 'assets/nomade_b.webp', 'assets/nomade_f.webp', 'assets/ogro_b.webp', 'assets/ogro_f.webp', 'assets/pasto.webp', 'assets/portao.webp', 'assets/sombria.webp'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
+ e.respondWith(caches.match(e.request).then(r=>{const net=fetch(e.request).then(res=>{if(res&&res.status===200&&(res.type==='basic'||res.type==='cors')){const cp=res.clone();caches.open(V).then(c=>c.put(e.request,cp))}return res}).catch(()=>r);return r||net}))});

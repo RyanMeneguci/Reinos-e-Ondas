@@ -1,3 +1,7 @@
-# Lista de presença — Harley Vix Natal 2026
+# Reinos e Ondas
 
-App de confirmação de presença (PWA). Abra o link no celular e use "Adicionar à tela inicial" / "Instalar app".
+Tower defense medieval com peças de terreno, inspirado em Kingdomino.
+
+Jogue em: https://ryanmeneguci.github.io/reinos-e-ondas/
+
+No celular, abra o link e use "Adicionar à tela inicial" para instalar como app.
