@@ -348,7 +348,7 @@ function isoBoard(g){const gs=S.ev?[]:gates().map(p=>(p.y+1+p.o[1])*G+(p.x+1+p.o
   const c=(S.ev?S.eg:S.grid)[y-1][x-1],h=pv&&pv.get(q);
   if(h&&!c){drawTile(g,'grama',x,y);continue}
   const dd=c&&dropDy(q);if(dd){drawTile(g,'grama',x,y);drawTile(g,c.t,x,y,dd.al,dd.dy)}else drawTile(g,c?c.t:'grama',x,y);if(c&&c.fl>0&&S.phase==='wave')tileFlash(g,x,y,c.fl/.22);if(c&&c.cr&&!(dd&&dd.dy<-2))isoCrowns(g,c.cr,x,y)}}
-function tileFlash(g,x,y,k){const[cx,cy]=P((x+.5)*cs,(y+.5)*cs),W=IK.W;g.save();g.globalCompositeOperation='lighter';const r=g.createRadialGradient(cx,cy,0,cx,cy,W*.5);r.addColorStop(0,`rgba(255,230,150,${.45*k})`);r.addColorStop(1,'rgba(255,230,150,0)');g.fillStyle=r;g.beginPath();g.ellipse(cx,cy,W*.5,W*.26,0,0,7);g.fill();g.restore()}
+function tileFlash(g,x,y,k){const[cx,cy]=P((x+.5)*cs,(y+.5)*cs),W=IK.W;g.save();g.globalCompositeOperation='lighter';const r=g.createRadialGradient(cx,cy,0,cx,cy,W*.5);r.addColorStop(0,`rgba(255,230,150,${.16*k})`);r.addColorStop(1,'rgba(255,230,150,0)');g.fillStyle=r;g.beginPath();g.ellipse(cx,cy,W*.5,W*.26,0,0,7);g.fill();g.restore()}
 function isoCrowns(g,n,x,y){const[cx,cy]=P((x+.5)*cs,(y+.5)*cs),s=cs*1.3,tw=(n-1)*s*.2+s*.17;crowns(g,n,cx-tw/2-s*.08,cy-IK.W*.2,s)}
 function isoOutlines(g){const grid=S.grid,s=cs;g.strokeStyle='rgba(20,15,10,.5)';g.lineWidth=Math.max(1.5,s*.04);g.lineCap='square';
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=grid[y][x];if(!c||!T[c.t])continue;const px=s+x*s,py=s+y*s,diff=(u,v)=>{const n=grid[v]?.[u];return !n||n.t!==c.t};
@@ -569,7 +569,7 @@ function dangerMap(){const d=new Array(N*N).fill(0);
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=r.cells.filter(([u,v])=>Math.hypot(u-x,v-y)<=a.r).length;d[y*N+x]+=k*dps}}
  const m=Math.max(1,...d);return d.map(v=>v/m*3)}
 const CAS=()=>window.CAS??{r:1.8,d:5,rate:1},GSP=()=>window.GSP??.8,HPF=()=>window.HPF??1.35;
-const hit=(e,d,src)=>{const v=Math.max(d*.3,d-e.armor*BAL.arm);e.hp-=v;const W=S.ws;if(W&&src){W.dmg[src]=(W.dmg[src]||0)+v;if(S.fx.length<140)S.fx.push({k:'dn',v,x:e.x,y:e.y,c:src,t:.7,o:((S.fx.length*37)%9-4)/14})}};
+const hit=(e,d,src)=>{const v=Math.max(d*.3,d-e.armor*BAL.arm);e.hp-=v;const W=S.ws;if(W&&src){W.dmg[src]=(W.dmg[src]||0)+v;if(S.fx.length<140)S.fx.push({k:'dn',v,x:e.x,y:e.y,ty:e.type,c:src,t:.7,o:((S.fx.length*37)%9-4)/14})}};
 function autoSpeed(){const pv=S.auto;S.auto=(!S.queue.length&&S.enemies.length&&S.enemies.length<=3&&S.enemies.every(e=>!e.elite&&e.type!=='chefe')&&waveSafe())?2:1;if(pv!==S.auto)ui()}
 
 const EDESC={soldado:'O básico. Sem armadura.',cavaleiro:'Rápido, com armadura leve.',batedor:'Muito rápido e frágil. Desvia das suas tropas.',ogro:'Lento e muito forte, armadura pesada. Use lanceiros ou veneno.',espectro:'Voa por cima de muros e lagos. Imune ao veneno.',nomade:'Não fica lento no deserto. Desvia das tropas.',chefe:'O chefe: vida e armadura enormes. Vem pelo portão marcado.'};
@@ -673,7 +673,7 @@ function step(dt){
   if(e.type!=='espectro'){let pm=0;const ex=Math.floor(e.x),ey=Math.floor(e.y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const n=S.grid[ey+dy]?.[ex+dx];if(n&&n.t==='sombria'&&Math.hypot(e.x-(ex+dx+.5),e.y-(ey+dy+.5))<=T.sombria.pr+.5)pm=Math.max(pm,n.reg.mult)}
    if(pm){e.pois=Math.max(e.pt>0?e.pois:0,T.sombria.poison*pm);e.pt=T.sombria.ptime}}
   if(e.pt>0){e.pt-=dt;e.hp-=e.pois*dt;e.pd=(e.pd||0)+e.pois*dt;if(e.pt<=0)e.pois=0}
-  if(e.pd>=3){if(S.ws)S.ws.dmg.sombria=(S.ws.dmg.sombria||0)+e.pd;if(S.fx.length<140)S.fx.push({k:'dn',v:e.pd,x:e.x,y:e.y,c:'sombria',t:.7,o:0});e.pd=0}
+  if(e.pd>=3){if(S.ws)S.ws.dmg.sombria=(S.ws.dmg.sombria||0)+e.pd;if(S.fx.length<140)S.fx.push({k:'dn',v:e.pd,x:e.x,y:e.y,ty:e.type,c:'sombria',t:.7,o:0});e.pd=0}
   if(c&&c.t==='deserto'&&e.type!=='nomade'){e.sf=Math.min(e.st>0?e.sf:1,slowF(c.reg.mult));e.st=T.deserto.stime}
   if(e.st>0){e.st-=dt;f=e.sf}
   e.burn=Math.max(0,(e.burn||0)-dt);
@@ -824,9 +824,9 @@ function draw(){
   if(f.k==='bump'){flatT(g);drawBump(g,f);isoT(g);continue}
   if(f.k==='slash'||f.k==='spear'){flatT(g);atkFx(g,f,k);isoT(g)}
   else if(f.k==='hit'){g.fillStyle=`rgba(200,40,30,${f.t})`;g.fillRect((C+1)*cs,(C+1)*cs,cs,cs)}
-  else if(f.k==='dn'){flatT(g);const a=Math.min(1,f.t/.35),[X,Y0]=P((f.x+f.o)*cs,f.y*cs),Y=Y0-IK.W*.28-(.7-f.t)*cs*.9,col={campo:'#ffd36b',floresta:'#bff58a',pasto:'#ffffff',sombria:'#e0a4ff',castelo:'#9fd8ff'}[f.c]||'#fff';
+  else if(f.k==='dn'){flatT(g);const a=Math.min(1,f.t/.35),[X,Y0]=P((f.x+1+f.o*.6)*cs,(f.y+1)*cs),Y=Y0-IK.W*(.42*(ESC[f.ty]||.6)+.07)-(.7-f.t)*cs*.4,col={campo:'#ffd36b',floresta:'#bff58a',pasto:'#ffffff',sombria:'#e0a4ff',castelo:'#9fd8ff'}[f.c]||'#fff';
     g.font=`800 ${Math.max(11,cs*.24)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle=`rgba(0,0,0,${a*.75})`;const t=String(Math.round(f.v));g.strokeText(t,X,Y);g.globalAlpha=a;g.fillStyle=col;g.fillText(t,X,Y);g.globalAlpha=1}
-   else if(f.k==='pop'){flatT(g);const k=1-f.t/.55,[X,Y0]=P(f.x*cs,f.y*cs),Y=Y0-IK.W*.12,R=IK.W*(.15+.35*k)*f.big;g.save();g.globalAlpha=1-k;g.strokeStyle='#ffe27a';g.lineWidth=Math.max(2,IK.W*.04*(1-k));g.beginPath();g.ellipse(X,Y,R,R*.55,0,0,7);g.stroke();
+   else if(f.k==='pop'){flatT(g);const k=1-f.t/.55,[X,Y0]=P((f.x+1)*cs,(f.y+1)*cs),Y=Y0-IK.W*.12,R=IK.W*(.15+.35*k)*f.big;g.save();g.globalAlpha=1-k;g.strokeStyle='#ffe27a';g.lineWidth=Math.max(2,IK.W*.04*(1-k));g.beginPath();g.ellipse(X,Y,R,R*.55,0,0,7);g.stroke();
     for(let i=0;i<10;i++){const an=i/10*6.283;g.fillStyle=i%2?'#ffb347':'#fff3b0';g.beginPath();g.arc(X+Math.cos(an)*R*1.1,Y+Math.sin(an)*R*.6-k*IK.W*.1,IK.W*.025*(1-k)*f.big+1,0,7);g.fill()}g.restore()}
    else if(f.k==='float'){flatT(g);const a=Math.min(1,f.t/.5),[X,Y0]=P((f.x+1)*cs,(f.y+1)*cs),Y=Y0-IK.W*.3-(1.6-f.t)*cs*.5;g.font=`700 ${cs*.32}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';
    g.lineWidth=4;g.strokeStyle=`rgba(0,0,0,${a*.7})`;g.strokeText(f.txt,X,Y);g.fillStyle=`rgba(255,230,120,${a})`;g.fillText(f.txt,X,Y);isoT(g)}}
