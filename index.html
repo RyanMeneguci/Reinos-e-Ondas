@@ -104,6 +104,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;
 .best{display:grid;gap:8px}.be{display:flex;gap:10px;align-items:center;text-align:left}.be>img{width:56px;height:56px;object-fit:contain;flex:none}.be b{display:block;font-size:15px}.be span{display:block;font-size:13px;color:#4a361f}
 .be .ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.be .ch i{font-style:normal;font-size:12px;background:rgba(90,55,20,.12);border-radius:8px;padding:1px 7px;display:flex;align-items:center;gap:4px}.be .ch .fr img{width:16px;height:16px;border-radius:3px}
 @media(max-width:560px){#nxw{max-width:170px;top:auto;right:auto;left:20px;bottom:222px}#nxw .ic img{height:26px}}
+#htip{position:fixed;z-index:7;pointer-events:none;padding:12px 14px 9px!important;font-size:12.5px;line-height:1.3;max-width:250px}#htip[hidden]{display:none}#htip b{display:block;font-size:14px}#htip span{display:block;color:#4a361f}#htip .m{color:#6e5537;font-size:11.5px}#htip .big{font-size:17px;font-weight:800;margin:3px 0 1px;color:#2a1a0c}#htip .up{color:#2f6b1f;font-weight:700}#htip .bad{color:#a3321f;font-weight:700}
 .menu{text-align:center;padding:10px 6px 4px}.menu .logo{font-size:clamp(34px,7vw,46px);margin:4px 0 2px}.menu .tag{margin:0 0 18px;color:#6e5537}
 .menu button{display:block;width:100%;max-width:300px;margin:10px auto 0}.menu .big{font-size:20px;padding:14px}.menu .lvl{margin:0 0 6px;font-weight:700}
 #ov:has(.menu) .in{max-width:400px}
@@ -365,7 +366,7 @@ function evAt(c){if(!c){S.efoc=null}else{S.efoc=S.eregs.find(r=>r.cells.some(([a
  evText();draw()}
 function evText(){const r=S.efoc;$('msg').textContent=r?`${T[r.t].n}${r.cr?' '+'♛'.repeat(r.cr):''} · ${r.size} quadrado${r.size>1?'s':''}`:'Reino inimigo';
  $('sub').hidden=false;$('sub').textContent=r?(eInfo(r).join(' · ')||'não fortalece o exército'):'Passe o mouse ou toque numa região para ver o que ela dá ao inimigo'}
-function toggleEv(){if(!S)return;S.ev=!S.ev;S.efoc=null;$('bEv').textContent=S.ev?'Voltar ao meu reino':'Reino inimigo';$('bEv').classList.toggle('go',S.ev);if(S.ev)evAt(null);else ui();draw()}
+function toggleEv(){if(!S)return;S.ev=!S.ev;S.efoc=null;$('bEv').textContent=S.ev?'Voltar ao meu reino':'Reino inimigo';$('bEv').classList.toggle('go',S.ev);if(S.ev)evAt(null);else ui();nextPanel();draw()}
 function bossMark(g){if(!bossRound()||S.bossKilled)return;if(S.phase==='wave'&&S.enemies.some(e=>e.type==='chefe'))return;const p=gates()[bossGateIdx()];if(!p)return;
  const x=p.x+1+p.o[0],y=p.y+1+p.o[1],[cx,cy]=P((x+.5)*cs,(y+.5)*cs),t=performance.now()/1000,b=Math.sin(t*4)*IK.W*.04,X=cx,Y=cy-IK.W*.62+b,R=Math.max(14,IK.W*.17);
  g.save();g.globalAlpha=.5+.25*Math.sin(t*4);g.strokeStyle='#ff4a2a';g.lineWidth=3;g.beginPath();g.ellipse(cx,cy,IK.W*.42,IK.W*.42*ISO,0,0,7);g.stroke();g.restore();
@@ -942,15 +943,31 @@ $('bHelp').onclick=()=>{overlay(`<h2>Como jogar</h2>${HOW}${guiaHTML()}<button i
 $('bLv').onclick=()=>overlay(`<h2>Jornada</h2>${journeyView()}${S&&S.phase!=='over'?'<button style="width:100%;margin-top:8px" data-close>Voltar ao jogo</button>':''}<p class="note">Jogar o nível começa a partida atual de novo.</p>`);
 $('rot').onclick=rotate;$('bSnd').onclick=()=>SND.cycle();SND.btn();document.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.id!=='bSnd')SND.play('click')});$('bEv').onclick=toggleEv;$('zin').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,V.z*1.35);$('zout').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,V.z/1.35);$('zre').onclick=()=>{V.z=1;V.px=V.py=0;view();draw()};
 
+
+function regDps(r){const t=T[r.t];if(t.atk){const per=t.atk.d*r.mult*t.atk.rate;return{per,tot:per*r.size}}
+ if(r.t==='sombria'){const per=t.dot*r.mult+t.poison*r.mult;return{per,tot:per*r.size}}return null}
+const kDps=regs=>regs.reduce((a,r)=>{const d=regDps(r);return a+(d?d.tot:0)},0);
+const kLake=regs=>regs.filter(r=>r.t==='lago').reduce((a,r)=>a+lakeHP(r),0);
+function hoverTip(html,ev){let p=$('htip');if(!p){p=document.createElement('div');p.id='htip';p.className='papiro';document.body.appendChild(p)}
+ if(!html){p.hidden=true;return}p.innerHTML=html;p.hidden=false;const w=p.offsetWidth,h=p.offsetHeight;let x=ev.clientX+18,y=ev.clientY+18;if(x+w>innerWidth-14)x=ev.clientX-w-18;if(y+h>innerHeight-14)y=ev.clientY-h-18;p.style.left=Math.max(14,x)+'px';p.style.top=Math.max(14,y)+'px';
+ clearTimeout(p._t);if(ev.pointerType&&ev.pointerType!=='mouse')p._t=setTimeout(()=>p.hidden=true,3500)}
+function regTip(r){const t=T[r.t],d=regDps(r),hd=`<b>${t.n}${r.cr?' '+'♛'.repeat(r.cr):''}</b><span class="m">${r.size} casa${r.size>1?'s':''} · força ×${fmt(r.mult)}${r.buff?` (montanha +${Math.round(r.buff*100)}%)`:''}</span>`;
+ if(t.atk)return hd+`<div class="big">${fmt(d.tot)} dano/s</div><span>${fmt(d.per)}/s por casa · alcance ${fmt(t.atk.r)}${t.atk.cleave?` · acerta até ${t.atk.cleave} (até ${fmt(d.tot*t.atk.cleave)}/s em grupo)`:''}</span>`;
+ if(r.t==='sombria')return hd+`<div class="big">${fmt(T.sombria.dot*r.mult)}/s + veneno ${fmt(T.sombria.poison*r.mult)}/s</div><span>por casa · o veneno fura armadura e dura ${T.sombria.ptime}s</span>`;
+ return hd+`<span>${effect(r)}</span>`}
+function placeTip(x,y){if(!S.mine||!canPlace(S.mine,x,y,S.rot))return '';const b=kDps(S.regs),bl=kLake(S.regs),c2=cellsFor(x,y,S.rot);
+ c2.forEach(([a,q],i)=>S.grid[q][a]={t:S.mine.h[i].t,cr:S.mine.h[i].cr});const rg=regions(S.grid),a=kDps(rg),al=kLake(rg);c2.forEach(([u,v])=>S.grid[v][u]=null);S.regs=regions(S.grid);
+ const dd=a-b,dl=al-bl;return `<b>Se colocar aqui</b><div class="big">${fmt(b)} → ${fmt(a)} dano/s</div><span class="${dd>0?'up':''}">${dd>=0?'+':''}${fmt(dd)} dano/s no reino todo</span>${dl?`<span class="up">+${fmt(dl)} de vida no castelo</span>`:''}`}
+function eTip(r){const i=eInfo(r);return `<b>${T[r.t].n}${r.cr?' '+'♛'.repeat(r.cr):''}</b><span class="m">${r.size} casa${r.size>1?'s':''} do inimigo</span>`+(i.length?i.map(x=>`<span class="bad">${x}</span>`).join(''):'<span>não fortalece o exército</span>')}
 function cellAt(ev){const r=cv.getBoundingClientRect(),sx=(ev.clientX-r.left)*cv.clientWidth/r.width,sy=(ev.clientY-r.top)*cv.clientHeight/r.height,u=(sx-IK.ox)/IK.k,v=(sy-IK.oy)/(IK.k*ISO),x=Math.floor((u+v)/2/cs)-1,y=Math.floor((v-u)/2/cs)-1;return x>=0&&y>=0&&x<N&&y<N?[x,y]:null}
 function focusAt(c){const k=c&&S.grid[c[1]][c[0]];const f=k&&k.reg||null;if(f!==S.focus){S.focus=f;draw()}}
 const placing=()=>S&&S.phase==='draft'&&S.mine;
-function tapAt(ev){if(S&&S.ev){evAt(cellAt(ev));return}if(!S||ev.button===2)return;const c=cellAt(ev);if(!c)return;if(ev.pointerType!=='mouse'&&!S.touch){S.touch=1;ui()}
+function tapAt(ev){if(S&&S.ev){evAt(cellAt(ev));if(ev.pointerType!=='mouse')hoverTip(S.efoc?eTip(S.efoc):'',ev);return}if(!S||ev.button===2)return;const c=cellAt(ev);if(!c)return;if(ev.pointerType!=='mouse'&&!S.touch){S.touch=1;ui()}
  if(placing()){
   if(ev.pointerType==='mouse'){S.hover=c;if(!placeAt(...c)){showPreview();draw()}}
   else if(S.hover&&S.hover[0]===c[0]&&S.hover[1]===c[1])placeAt(...c);
-  else{S.hover=c;showPreview();draw()}}
- else focusAt(c)}
+  else{S.hover=c;showPreview();draw();hoverTip(placeTip(...c),ev)}}
+ else{focusAt(c);if(ev.pointerType!=='mouse')hoverTip(S.focus?regTip(S.focus):'',ev)}}
 const ptrs=new Map();let drag=null,pinch=null;
 const loc=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.clientWidth/r.width,(ev.clientY-r.top)*cv.clientHeight/r.height]};
 cv.addEventListener('pointerdown',ev=>{if(ev.button===2)return;cv.setPointerCapture?.(ev.pointerId);ptrs.set(ev.pointerId,loc(ev));
@@ -961,12 +978,12 @@ cv.addEventListener('pointermove',ev=>{
   if(pinch&&ptrs.size>=2){const[p,q]=[...ptrs.values()],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];V.px+=m[0]-pinch.m[0];V.py+=m[1]-pinch.m[1];pinch.m=m;view();zoomAt(m[0],m[1],pinch.z*Math.hypot(p[0]-q[0],p[1]-q[1])/pinch.d);return}
   if(drag){const[x,y]=loc(ev),dx=x-drag.s[0],dy=y-drag.s[1];if(!drag.moved&&Math.hypot(dx,dy)>8)drag.moved=true;
    if(drag.moved){V.px=drag.px+dx;V.py=drag.py+dy;clampV();view();cv.style.cursor='grabbing';draw();return}}}
- if(!S||ev.pointerType!=='mouse'||drag)return;const c=cellAt(ev);if(S.ev){const r=c&&S.eregs.find(r=>r.cells.some(([a,b])=>a===c[0]&&b===c[1]));if(r!==S.efoc)evAt(c);return}
- if(placing()){const same=S.hover&&c&&S.hover[0]===c[0]&&S.hover[1]===c[1];if(!same&&c){S.hover=c;showPreview();draw()}}else focusAt(c)});
+ if(!S||ev.pointerType!=='mouse'||drag)return;const c=cellAt(ev);if(S.ev){const r=c&&S.eregs.find(r=>r.cells.some(([a,b])=>a===c[0]&&b===c[1]));if(r!==S.efoc)evAt(c);hoverTip(S.efoc?eTip(S.efoc):'',ev);return}
+ if(placing()){const same=S.hover&&c&&S.hover[0]===c[0]&&S.hover[1]===c[1];if(!same&&c){S.hover=c;showPreview();draw()}hoverTip(c?placeTip(...c):'',ev)}else{focusAt(c);hoverTip(S.focus?regTip(S.focus):'',ev)}});
 const endPtr=(ev,tap)=>{if(!ptrs.has(ev.pointerId))return;ptrs.delete(ev.pointerId);if(ptrs.size<2&&pinch){pinch=null;if(ptrs.size===1)drag={s:[...ptrs.values()][0],px:V.px,py:V.py,moved:true}}
  if(!ptrs.size){const d=drag;drag=null;cv.style.cursor='';if(tap&&d&&!d.moved&&S)tapAt(ev)}};
 cv.addEventListener('pointerup',ev=>endPtr(ev,true));cv.addEventListener('pointercancel',ev=>endPtr(ev,false));
-cv.addEventListener('pointerleave',ev=>{if(ev.pointerType!=='mouse')return;if(S&&!placing()&&!drag){S.focus=null;draw()}});
+cv.addEventListener('pointerleave',ev=>{if(ev.pointerType!=='mouse')return;hoverTip('');if(S&&!placing()&&!drag){S.focus=null;draw()}});
 cv.addEventListener('contextmenu',ev=>{ev.preventDefault();if(placing())rotate()});
 cv.addEventListener('wheel',ev=>{ev.preventDefault();const[x,y]=loc(ev);zoomAt(x,y,V.z*Math.exp(-ev.deltaY*(ev.ctrlKey?.01:.0015)))},{passive:false});
 cv.addEventListener('dblclick',ev=>{ev.preventDefault()});
