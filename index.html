@@ -91,6 +91,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;
 <div class="stat">Nível <b id="sLv">–</b></div>
 <div class="stat">Rodada <b id="sRd">–</b></div>
 <div class="stat">Monte <b id="sDk">–</b></div>
+<div class="stat" id="stCoin" title="Moedas: ganhe matando elites (1) e o chefe (5). Troque por baús.">🪙 <b id="sCoin">0</b></div>
 <div class="stat">Castelo <b id="sHp">–</b><div class="hpbar"><i id="hpI" style="width:100%"></i></div></div>
 <i class="brk"></i><button id="bInfo" aria-label="Mostrar ou esconder as informações"><span class="lg">Informações</span><span class="sm">Info</span></button><button id="bSnd" aria-label="Som">🔊</button><button id="bHelp" aria-label="Como jogar">?</button><button id="bLv">Jornada</button>
 </header>
@@ -575,7 +576,7 @@ function autoSpeed(){const pv=S.auto;S.auto=(!S.queue.length&&S.enemies.length&&
 const EDESC={soldado:'O básico. Sem armadura.',cavaleiro:'Rápido, com armadura leve.',batedor:'Muito rápido e frágil. Desvia das suas tropas.',ogro:'Lento e muito forte, armadura pesada. Use lanceiros ou veneno.',espectro:'Voa por cima de muros e lagos. Imune ao veneno.',nomade:'Não fica lento no deserto. Desvia das tropas.',chefe:'O chefe: vida e armadura enormes. Vem pelo portão marcado.'};
 const EICO={};function enemyIcon(t){if(EICO[t])return EICO[t];const sp=SPRT[t]&&SPRT[t].f;if(!sp||!sp.ok)return '';const c=document.createElement('canvas');c.width=sp.w;c.height=sp.h;c.getContext('2d').drawImage(sp.img,0,0,sp.w,sp.h,0,0,sp.w,sp.h);return EICO[t]=c.toDataURL()}
 function bestiary(){const from=t=>Object.keys(ETER).find(k=>ETER[k]===t);
- overlay(`<h2>Inimigos</h2><p class="note" style="margin:0 0 8px">❤ vida · 🥾 velocidade · 🛡 armadura · 🏰 dano no castelo</p><div class="best">`+Object.keys(EN).map(t=>{const E=EN[t],k=from(t);return `<div class="be"><img src="${enemyIcon(t)}" alt=""><div><b>${E.n}</b><span>${EDESC[t]}</span><span class="ch"><i title="Vida">❤ ${E.hp}</i><i title="Velocidade">🥾 ${fmt(E.sp)}</i><i title="Armadura">🛡 ${E.armor}</i><i title="Dano no castelo">🏰 −${E.dmg}</i>${k?`<i class="fr"><img src="assets/top_${k}.webp" alt="">vem de ${T[k].n.toLowerCase()}</i>`:''}</span></div></div>`}).join('')+`</div><p class="note">♛ Elite: 2,2× a vida, +2 de armadura, +1 de dano no castelo.</p><button class="go" data-close style="width:100%">Voltar ao jogo</button>`)}
+ overlay(`<h2>Inimigos</h2><p class="note" style="margin:0 0 8px">❤ vida · 🥾 velocidade · 🛡 armadura · 🏰 dano no castelo</p><div class="best">`+Object.keys(EN).map(t=>{const E=EN[t],k=from(t);return `<div class="be"><img src="${enemyIcon(t)}" alt=""><div><b>${E.n}</b><span>${EDESC[t]}</span><span class="ch"><i title="Vida">❤ ${E.hp}</i><i title="Velocidade">🥾 ${fmt(E.sp)}</i><i title="Armadura">🛡 ${E.armor}</i><i title="Dano no castelo">🏰 −${E.dmg}</i>${k?`<i class="fr"><img src="assets/top_${k}.webp" alt="">vem de ${T[k].n.toLowerCase()}</i>`:''}</span></div></div>`}).join('')+`</div><p class="note">♛ Elite: 2,2× a vida, +2 de armadura, +1 de dano no castelo. Vale 1 🪙 (o chefe vale 5 🪙).</p><button class="go" data-close style="width:100%">Voltar ao jogo</button>`)}
 function gatePlan(){const gs=gates();if(!gs.length)return null;let f;try{f=flow()}catch(e){return null}
  const op=open(f),key=p=>gs.findIndex(g=>g.x===p.x&&g.y===p.y),ord=[...op].sort((a,b)=>key(a)-key(b));if(!ord.length)return null;
  let walk=0,fly=0,boss=false,exact=false;
@@ -598,9 +599,9 @@ function nextPanel(){let p=$('nxw');if(!p){p=document.createElement('button');p.
 const SRCN={campo:'Lanceiros',floresta:'Arqueiros',pasto:'Cavalaria',sombria:'Veneno',castelo:'Castelo'};
 function showSummary(){const W=S.ws;if(!W)return;let p=$('sumy');if(!p){p=document.createElement('div');p.id='sumy';p.className='papiro';document.body.appendChild(p);p.onclick=()=>p.hidden=true}
  const k=Object.values(W.kill).reduce((a,b)=>a+b,0),l=Object.values(W.leak).reduce((a,b)=>a+b,0),d=Object.entries(W.dmg).sort((a,b)=>b[1]-a[1]),tot=d.reduce((a,b)=>a+b[1],0)||1;
- p.innerHTML=`<b>Onda ${S.round} vencida!</b><div class="sr">⚔ ${k} abatido${k===1?'':'s'}${l?` · <span class="bad">${l} passou${l>1?'ram':''} (−${W.lost}♥)</span>`:' · ninguém passou'}</div>`+d.slice(0,4).map(([s,v])=>`<div class="bar"><span>${SRCN[s]||s}</span><i style="width:${Math.round(v/tot*100)}%"></i><em>${Math.round(v/tot*100)}%</em></div>`).join('');
+ p.innerHTML=`<b>Onda ${S.round} vencida!</b><div class="sr">⚔ ${k} abatido${k===1?'':'s'}${l?` · <span class="bad">${l} passou${l>1?'ram':''} (−${W.lost}♥)</span>`:' · ninguém passou'}${S.wcoin?` · <b style="display:inline;font-size:13px">+${S.wcoin} 🪙</b>`:''}</div>`+d.slice(0,4).map(([s,v])=>`<div class="bar"><span>${SRCN[s]||s}</span><i style="width:${Math.round(v/tot*100)}%"></i><em>${Math.round(v/tot*100)}%</em></div>`).join('');
  p.hidden=false;clearTimeout(p._t);p._t=setTimeout(()=>p.hidden=true,4500)}
-function startWave(){if(S.phase!=='ready')return;S.speed=1;S.auto=1;S.ws={dmg:{},kill:{},leak:{},lost:0};S.undo=null;S.last=null;S.danger=dangerMap();S.phase='wave';S.spawnT=0;S.gi=0;SND.play(bossRound()?'bosshorn':'horn');S.enemies=[];S.proj=[];S.focus=null;tutEv('wave');ui()}
+function startWave(){if(S.phase!=='ready')return;S.speed=1;S.auto=1;S.ws={dmg:{},kill:{},leak:{},lost:0};S.wcoin=0;S.undo=null;S.last=null;S.danger=dangerMap();S.phase='wave';S.spawnT=0;S.gi=0;SND.play(bossRound()?'bosshorn':'horn');S.enemies=[];S.proj=[];S.focus=null;tutEv('wave');ui()}
 const bossGateIdx=()=>{const n=S.lv.gates.length;return (S.li*7+3)%n};
 const bossRound=()=>S&&S.mode!=='tutorial'&&S.round===S.lv.rounds;
 function pickGate(sp,type){const gs=gates();const key=p=>gs.findIndex(g=>g.x===p.x&&g.y===p.y);
@@ -613,7 +614,7 @@ function spawn(q){
  const p=E.fly?rnd(sp):pickGate(sp,type),path=trace(f,p),hp=E.hp*S.hpMult*(q.elite?2.2:1)*HPF();
  S.enemies.push({type,elite:q.elite,armor:E.armor+(q.elite?2:0),dmg:E.dmg+(q.elite?1:0),hp,max:hp,path,i:1,x:path[0].x,y:path[0].y,prog:0});
 }
-function waveWon(){tutEv('won');S.phase='between';S.fx=[];S.proj=[];S.auto=1;showSummary();ui();const g0=S;setTimeout(()=>{if(S!==g0||S.phase!=='between')return;S.round++;if(S.round>S.lv.rounds)return victory();nextDraft()},600)}
+function waveWon(){tutEv('won');persist();S.phase='between';S.fx=[];S.proj=[];S.auto=1;showSummary();ui();const g0=S;setTimeout(()=>{if(S!==g0||S.phase!=='between')return;S.round++;if(S.round>S.lv.rounds)return victory();nextDraft()},600)}
 function victory(){S.phase='over';SND.play('win');
  if(S.mode==='tutorial'){save.tut=1;persist();return overlay(`<h2>Tutorial concluído!</h2><p>Agora começa a jornada de verdade: 9 níveis em 3 capítulos. Os prêmios dos chefes ficam com você ao longo da jornada.</p>${journeyView()}`)}
  const fim=()=>{const j=J(),next=S.li+1;let extra='';
@@ -626,7 +627,9 @@ function victory(){S.phase='over';SND.play('win');
  $('ovIn').querySelector('[data-ok]').onclick=fim}}
 const INVMAX=3;
 const BONUS={extra:{n:'+1 peça',d:'Numa rodada, você fica com duas peças em vez de uma.'},steal:{n:'Destruir peça inimiga',d:'Remove do reino inimigo uma peça que ele já colocou.'},heal:{n:'+10 de vida',d:'O castelo ganha 10 de vida máxima e atual nesta partida.'}};
-function inv(){if(!save.inv)save.inv={extra:0,steal:0,heal:0};if(save.inv.chest==null)save.inv.chest=0;return save.inv}
+function inv(){if(!save.inv)save.inv={extra:0,steal:0,heal:0};if(save.inv.chest==null)save.inv.chest=0;if(save.inv.coin==null)save.inv.coin=0;if(save.inv.bought==null)save.inv.bought=0;return save.inv}
+const chestPrice=()=>15+5*(inv().bought||0);
+function buyChest(){const v=inv();if(!S||S.mode!=='journey'||v.coin<chestPrice()||v.chest>=CHESTMAX)return false;v.coin-=chestPrice();v.bought++;v.chest++;persist();SND.play('coin');ui();return true}
 const CHESTMAX=5;
 function useBonus(k){const v=inv();if(!S||v[k]<=0||!(S.phase==='draft'||S.phase==='ready'))return;
  if(k==='extra'){if(S.phase!=='draft'||S.extraPick||S.draft.filter(t=>!t.by).length<3)return;S.extraPick=1}
@@ -697,7 +700,7 @@ function step(dt){
   if(p.e.hp<=0){p.done=1;continue}if(d<=mv){hit(p.e,p.dmg,p.cas?'castelo':p.src);p.done=1}else{p.x+=dx/d*mv;p.y+=dy/d*mv}}
  S.proj=S.proj.filter(p=>!p.done);
  for(const e of S.enemies)if(e.hp<=0&&e.type==='chefe'&&!e.reached&&!S.bossKilled){S.bossKilled=1;S.fx.push({k:'float',txt:'Chefe derrotado!',x:e.x,y:e.y,t:1.6})}
- for(const e of S.enemies)if(e.hp<=0&&!e.reached){if(S.ws)S.ws.kill[e.type]=(S.ws.kill[e.type]||0)+1;if(e.elite||e.type==='chefe'||e.type==='ogro')S.fx.push({k:'pop',x:e.x,y:e.y,big:e.type==='chefe'?1.8:e.elite?1.2:1,t:.55})}
+ for(const e of S.enemies)if(e.hp<=0&&!e.reached){if(S.mode==='journey'&&(e.elite||e.type==='chefe')){const c=e.type==='chefe'?5:1;inv().coin+=c;S.wcoin=(S.wcoin||0)+c;S.fx.push({k:'float',txt:`+${c} 🪙`,x:e.x-.5,y:e.y-.9,t:1.2})}if(S.ws)S.ws.kill[e.type]=(S.ws.kill[e.type]||0)+1;if(e.elite||e.type==='chefe'||e.type==='ogro')S.fx.push({k:'pop',x:e.x,y:e.y,big:e.type==='chefe'?1.8:e.elite?1.2:1,t:.55})}
  if(S.enemies.some(e=>e.hp<=0&&!e.reached))SND.play('die');
  S.enemies=S.enemies.filter(e=>e.hp>0);
  S.fx.forEach(f=>f.t-=dt);S.fx=S.fx.filter(f=>f.t>0);
@@ -872,7 +875,7 @@ const STEPS=[
  {id:'defend',when:()=>S.phase==='ready',tg:'#acts .go',tx:'Pronto! Toque em "Defender!".'},
  {id:'wave',when:()=>S.phase==='wave'||S.phase==='between',tg:'#board',tx:'Suas tropas atacam sozinhas. Não deixe ninguém chegar ao castelo!'},
  {id:'armor',when:()=>S.phase==='draft',tg:null,tx:'Inimigos com armadura levam menos dano. O veneno da terra sombria fura armadura.',ok:1},
- {id:'bonus',when:()=>S.phase==='draft',tg:null,tx:'Derrotou um chefe? Você ganha um baú com um prêmio para usar quando quiser.',ok:1},
+ {id:'bonus',when:()=>S.phase==='draft',tg:null,tx:'Elites dão 1 🪙 e o chefe dá 5 🪙. Junte moedas para comprar baús com prêmios. Derrotar o chefe também dá um baú.',ok:1},
  {id:'loop',when:()=>S.phase==='draft',tg:null,tx:'É isso: escolha, encaixe e defenda! Terrenos iguais juntos ficam mais fortes.',ok:1}
 ];
 function endTut(){TUT.on=false;save.tut=1;persist();renderTut()}
@@ -885,7 +888,7 @@ function renderTut(){document.querySelectorAll('.tut-hl').forEach(e=>e.classList
 const HOW=`<ol class="how"><li><div><b>Escolha uma peça</b></div></li><li><div><b>Encaixe no seu reino</b></div></li><li><div><b>Defenda o castelo</b></div></li></ol>`;
 function ui(){
  if(!S)return;setTimeout(nextPanel,0);
- $('sLv').innerHTML=S.mode==='tutorial'?'Tutorial':`${S.li+1} · ${S.lv.n}`+(S.mode==='journey'?` <span class="flags" title="Estandartes: tentativas antes de voltar ao começo do capítulo">${flags(J().est)}</span>`:'');$('sRd').textContent=`${Math.min(S.round,S.lv.rounds)}/${S.lv.rounds}`;$('sDk').textContent=S.deck.length;
+ $('sLv').innerHTML=S.mode==='tutorial'?'Tutorial':`${S.li+1} · ${S.lv.n}`+(S.mode==='journey'?` <span class="flags" title="Estandartes: tentativas antes de voltar ao começo do capítulo">${flags(J().est)}</span>`:'');$('sRd').textContent=`${Math.min(S.round,S.lv.rounds)}/${S.lv.rounds}`;$('sDk').textContent=S.deck.length;$('stCoin').hidden=S.mode!=='journey';$('sCoin').textContent=inv().coin;
  $('sHp').textContent=`${Math.max(0,Math.round(S.hp))}/${S.maxhp}`;$('hpI').style.width=Math.max(0,S.hp/S.maxhp*100)+'%';
  const msg=$('msg'),sub=$('sub');$('cards').innerHTML='';$('acts').innerHTML='';$('prev').innerHTML='';
  const tag=t=>t.by==='p'?'Sua':t.by==='e'?'Inimigo':t.by==='x'?'Volta ao monte':'Peça '+t.num;
@@ -914,11 +917,12 @@ function ui(){
  }else if(S.phase==='wave'){msg.textContent=`Onda ${S.round} em andamento`;sub.textContent=`${S.enemies.length+S.queue.length} inimigos restantes`;
   const safe=waveSafe();const sb=addBtn(S.auto>1&&S.speed===1?'Acelerando o fim da onda':safe?`Acelerar ${S.speed}×`:'Acelerar (só com a onda garantida)',()=>{if(!waveSafe())return;S.speed=S.speed===1?2:S.speed===2?4:1;ui()});sb.disabled=!safe;sb.id='bSpd'}
  else if(S.phase==='between'){msg.textContent='Onda vencida!';sub.textContent=''}
- if(bossRound()&&!S.bossKilled&&S.phase!=='wave'&&!S.ev)$('msg').textContent='♛ Onda do chefe: ele vem pelo portão marcado';$('sub').hidden=S.phase!=='wave';$('bEv').textContent=S.ev?'Voltar ao meu reino':'Reino inimigo';$('bEv').classList.toggle('go',!!S.ev);if(S.ev)evText();{const v=inv(),bx=$('bonus');bx.innerHTML='';if(S.mode==='journey'&&(S.phase==='draft'||S.phase==='ready')&&(v.extra||v.steal||v.heal||v.chest)){
+ if(bossRound()&&!S.bossKilled&&S.phase!=='wave'&&!S.ev)$('msg').textContent='♛ Onda do chefe: ele vem pelo portão marcado';$('sub').hidden=S.phase!=='wave';$('bEv').textContent=S.ev?'Voltar ao meu reino':'Reino inimigo';$('bEv').classList.toggle('go',!!S.ev);if(S.ev)evText();{const v=inv(),bx=$('bonus');bx.innerHTML='';if(S.mode==='journey'&&(S.phase==='draft'||S.phase==='ready')&&(v.extra||v.steal||v.heal||v.chest||v.coin>=chestPrice())){
   const h=document.createElement('small');h.textContent='Prêmios';h.style.cssText='font-weight:600;color:var(--mut)';bx.appendChild(h);
   const mk=(k,label,ok)=>{if(!v[k])return;const b=document.createElement('button');b.textContent=`${label} ×${v[k]}`;b.disabled=!ok;b.onclick=()=>useBonus(k);bx.appendChild(b)};
   mk('extra',S.extraPick?'+1 peça ativa':'+1 peça',S.phase==='draft'&&!S.extraPick&&S.draft.filter(t=>!t.by).length>=3);
   mk('steal','Destruir peça',S.ehist.length>0);mk('heal','+10 vida',true);
+  if(v.coin>=chestPrice()&&v.chest<CHESTMAX){const b=document.createElement('button');b.textContent=`Comprar baú · ${chestPrice()}🪙`;b.style.whiteSpace="nowrap";b.onclick=buyChest;bx.appendChild(b)}
   if(v.chest){if(S.chestOpen){const opt=(k,l,ok)=>{const b=document.createElement('button');b.textContent=l;b.disabled=!ok;b.onclick=()=>{S.chestOpen=0;v.chest--;v[k]++;persist();useBonus(k);ui()};bx.appendChild(b)};
     opt('extra','Baú → +1 peça',S.phase==='draft'&&!S.extraPick&&S.draft.filter(t=>!t.by).length>=3);opt('steal','Baú → destruir peça',S.ehist.length>0);opt('heal','Baú → +10 vida',true);
     const c=document.createElement('button');c.textContent='Fechar baú';c.onclick=()=>{S.chestOpen=0;ui()};bx.appendChild(c)}
