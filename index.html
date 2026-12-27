@@ -94,7 +94,30 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;
 <div class="stat">Castelo <b id="sHp">–</b><div class="hpbar"><i id="hpI" style="width:100%"></i></div></div>
 <i class="brk"></i><button id="bInfo" aria-label="Mostrar ou esconder as informações"><span class="lg">Informações</span><span class="sm">Info</span></button><button id="bSnd" aria-label="Som">🔊</button><button id="bHelp" aria-label="Como jogar">?</button><button id="bLv">Jornada</button>
 </header>
-<div id="tip" hidden><p id="tipT"></p><span id="tipB"></span></div>
+
+<style>
+.papiro{position:relative;background:radial-gradient(ellipse at 20% 15%,rgba(255,252,235,.75),transparent 55%),radial-gradient(ellipse at 85% 90%,rgba(150,95,35,.22),transparent 60%),repeating-linear-gradient(92deg,rgba(110,70,25,.05) 0 1px,transparent 1px 5px),repeating-linear-gradient(1deg,rgba(110,70,25,.04) 0 2px,transparent 2px 9px),linear-gradient(#f4e3b6,#e6cb8e)!important;border:none!important;border-radius:3px!important;box-shadow:inset 0 0 28px rgba(120,70,20,.38),inset 0 0 4px rgba(90,50,15,.4),0 10px 26px rgba(0,0,0,.5)!important;color:#2a1a0c!important}
+.papiro::before,.papiro::after{content:'';position:absolute;left:-12px;right:-12px;height:18px;border-radius:9px;background:linear-gradient(#5a3818,#c79a5a 22%,#f3dca5 45%,#c3955a 70%,#4a2c12);box-shadow:0 3px 6px rgba(0,0,0,.45);z-index:3;pointer-events:none}
+.papiro::before{top:-9px}.papiro::after{bottom:-9px}
+#tip.papiro{color:#2a1a0c!important;padding:16px 14px!important;border:none!important}
+#tip.papiro .skip{background:transparent!important;color:#6e5537!important;border-color:#b48a52!important}
+#tip p{max-height:min(60vh,460px);overflow:auto}#tip.wide{flex-direction:column;align-items:stretch;width:min(660px,calc(100% - 24px))}#tip.wide p{flex:none}#tip.wide #tipB{justify-content:flex-end}
+.guia{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:8px}
+.guia div{display:grid;grid-template-columns:34px 1fr;column-gap:6px;align-items:center;font-size:13px;line-height:1.25}
+.guia img{grid-row:span 2;width:34px}.guia b{font-weight:800}.guia span{color:#5d4528;font-size:12px}
+@media(max-width:560px){.guia{grid-template-columns:1fr}}
+.card{position:relative}
+.card .ib{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#2a1a0c;color:#f6e3b3;font:italic 800 13px/20px Georgia,serif;text-align:center;cursor:pointer;z-index:2;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.card .ib:hover{background:#7a3a12}
+.card .ib::after{content:'';position:absolute;inset:-8px}
+#info{position:fixed;z-index:9;padding:16px 16px 12px;font-size:13px;line-height:1.3}
+#info[hidden]{display:none}
+#info .x{position:absolute;top:12px;right:6px;min-height:0;width:28px;height:28px;padding:0;border:none;background:transparent;font-size:20px;color:#5d4528}
+#info .it{display:flex;gap:10px;align-items:flex-start;margin:4px 0 10px}#info .it img{width:56px;flex:none}
+#info .it b{display:block;font-size:15px}#info .it span{display:block;color:#4a361f}
+#info .it .v{font-weight:700;color:#2a1a0c;margin-top:2px}#info .it .r{color:#a3321f;font-size:12px}
+#info .note{margin:0;font-size:12px;color:#6e5537}
+</style><div id="tip" class="papiro" hidden><p id="tipT"></p><span id="tipB"></span></div>
 <aside id="left">
 <div class="box" id="status"><div id="msg"></div><div id="sub"></div><div id="prev"></div><div id="next"></div></div>
 <details class="box" id="defbox" open><summary><h3>Sua defesa</h3></summary><div class="regs" id="regs"></div><p class="note">Toque ou passe o mouse numa região do tabuleiro para ver o alcance dela.</p></details>
@@ -179,7 +202,7 @@ body.noinfo #left{transform:translateX(calc(-100% - 20px))}
 #tip{top:calc(var(--hudb,70px) + 44px)!important}
 @media(max-width:600px){#tray #bonus{flex-wrap:wrap!important;gap:6px!important}#tray #bonus>small{flex:0 0 100%;width:100%;margin:0}#tray #bonus button{flex:1 1 30%!important;min-height:44px;font-size:13px;padding:2px 4px;line-height:1.15}#tray #acts,#tray #bonus{flex:1 1 100%;flex-direction:row!important}#tray #acts button,#tray #bonus button{flex:1 1 0!important;width:auto}#status{max-width:calc(100% - 150px);padding:4px 12px}#status #msg{font-size:13px}#status #sub{display:none}}
 </style>
-<style>#ov .in [data-go],#ov .in [data-ok]{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 14px rgba(234,211,159,.95),0 3px 0 #6b3f0c}#ov{touch-action:pan-y}#ov .in{max-height:calc(100dvh - 32px)!important;overflow-y:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style><div id="ov"><div class="in" id="ovIn"></div></div>
+<style>#ov .in [data-go],#ov .in [data-ok]{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 14px rgba(234,211,159,.95),0 3px 0 #6b3f0c}#ov{touch-action:pan-y}#ov .in{max-height:calc(100dvh - 56px)!important;overflow:visible!important;display:flex;flex-direction:column;padding:16px 4px!important}#ovIn{overflow-y:auto;min-height:0;flex:1 1 auto;padding:6px 18px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style><div id="ov"><div class="in papiro"><div id="ovIn"></div></div></div>
 <script>
 {
 let N=7,C=3,G=N+2;const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
@@ -193,6 +216,9 @@ const T={
  deserto:{n:'Deserto',c:'#e7b878',pass:1,slow:.4,stime:3,unit:'Quem pisa fica bem mais lento, e a areia continua atrasando por 3 segundos depois que ele sai'}
 };
 const TK=Object.keys(T);
+const GUIA={campo:['Lanceiros','alcance curto e golpe forte; sofrem pouco com armadura'],floresta:['Arqueiros','o maior alcance do jogo, acertam de longe'],pasto:['Cavalaria','atropela até 3 inimigos de uma vez, ótima contra grupos'],sombria:['Veneno','envenena quem passa perto e FURA ARMADURA; nas mãos do inimigo vira espectros'],deserto:['Areia','deixa os inimigos bem mais lentos'],lago:['Vida','bloqueia o caminho e dá vida ao castelo; lagos juntos dão ainda mais'],montanha:['Muralha','bloqueia o caminho e fortalece as regiões vizinhas']};
+const GORD=['campo','floresta','pasto','sombria','deserto','lago','montanha'];
+function guiaHTML(){return '<div class="guia">'+GORD.map(k=>`<div><img src="assets/${k}.webp" alt=""><b>${T[k].n} → ${GUIA[k][0]}</b><span>${GUIA[k][1]}</span></div>`).join('')+'</div>'}
 const BAL={c0:.8,c1:.45,hpg:.06,cnt:.9,arm:.5,el:.5};
 const EN={
  soldado:{n:'Soldados',hp:30,sp:1,dmg:1,armor:0,c:'#e2bd45',r:.17},
@@ -770,27 +796,35 @@ function halfStat(h){const t=T[h.t],m=BAL.c0+BAL.c1*h.cr;
  if(h.t==='sombria')return `${fmt(t.dot*m)}/s + veneno`;if(h.t==='deserto')return `−${Math.round((1-slowF(m))*100)}% veloc.`;
  if(h.t==='lago')return `+${Math.round(2*(1+.5*h.cr))} vida`;if(h.t==='montanha')return `+${Math.round(12*(1+.5*h.cr))}% vizinhos`;return ''}
 function card(t,i,label,cls,click){const b=document.createElement(click?'button':'div');b.className='card '+(cls||'');if(!click)b.classList.add('box');
+ const ib=document.createElement('span');ib.className='ib';ib.textContent='i';ib.title='O que esta peça faz';ib.setAttribute('role','button');ib.onclick=ev=>{ev.stopPropagation();ev.preventDefault();showInfo(t,b)};ib.onpointerdown=ev=>ev.stopPropagation();b.appendChild(ib);
  const s=document.createElement('small');s.textContent=label;b.appendChild(s);b.appendChild(miniTile(t));
  const l=document.createElement('small');l.className='nm';l.textContent=t.h.map(h=>T[h.t].n+(h.cr?' '+'♛'.repeat(h.cr):'')).join(' + ');b.appendChild(l);
  const st=document.createElement('small');st.className='stat2';st.textContent=t.h.map(halfStat).join(' | ');st.title='Força de cada metade sozinha; juntando com terreno igual fica maior';b.appendChild(st);
  if(click&&!t.by&&S.mine!==t){const g=document.createElement('small');g.style.color='var(--red)';g.textContent=enemyGain(t);g.title='O que o inimigo ganha se ficar com esta peça';b.appendChild(g)}
  if(click&&t.by){b.disabled=true;b.classList.add(t.by==='p'?'p':'e')}
  if(click)b.onclick=()=>selectCard(i);$('cards').appendChild(b)}
+function showInfo(t,anchor){let p=$('info');if(!p){p=document.createElement('div');p.id='info';p.className='papiro';document.body.appendChild(p);document.addEventListener('pointerdown',e=>{const q=$('info');if(q&&!q.hidden&&!q.contains(e.target)&&!e.target.classList.contains('ib'))q.hidden=true},true)}
+ p.innerHTML='<button class="x" aria-label="Fechar">×</button>'+t.h.map(h=>{const k=h.t,e=ETER[k];return `<div class="it"><img src="assets/${k}.webp" alt=""><div><b>${T[k].n}${h.cr?' '+'♛'.repeat(h.cr):''} → ${GUIA[k][0]}</b><span>${T[k].unit}</span><span class="v">Esta metade: ${halfStat(h)||'—'}</span><span class="r">Se ficar com o inimigo: ${e?'mais '+EN[e].n.toLowerCase():'não fortalece o exército'}</span></div></div>`}).join('')+'<p class="note">Terrenos iguais encostados formam uma região: quanto maior a região e mais coroas ♛, mais forte.</p>';
+ p.querySelector('.x').onclick=()=>p.hidden=true;p.hidden=false;
+ const r=anchor.getBoundingClientRect(),w=Math.min(380,innerWidth-40);p.style.width=w+'px';p.style.left=Math.max(20,Math.min(innerWidth-w-20,r.left+r.width/2-w/2))+'px';
+ const ph=p.offsetHeight;p.style.top=Math.max(8,(r.top-ph-18>8?r.top-ph-18:Math.min(innerHeight-ph-8,r.bottom+18)))+'px'}
 const TUT={on:false,done:{},count:0};
 function tutEv(e){if(!TUT.on)return;const d=TUT.done;if(e==='select')d.pick=1;if(e==='placed'){TUT.count++;d.pick=d.place=1;if(TUT.count>=2)d.enemy=1}if(e==='wave')d.defend=1;if(e==='won')d.wave=1}
 const STEPS=[
- {id:'pick',when:()=>S.phase==='draft'&&!S.mine,tg:'#cards',tx:'Bem-vindo! Seu castelo fica no meio do tabuleiro e os inimigos saem do portão vermelho. Para começar, toque numa das peças. Cada peça tem dois terrenos.'},
+ {id:'terr',when:()=>S.phase==='draft'&&!S.mine,tg:null,tx:'Bem-vindo! Seu castelo fica no meio do tabuleiro e os inimigos saem do portão vermelho. Cada terreno que você coloca vira uma defesa:',html:guiaHTML,ok:1},
+ {id:'pick',when:()=>S.phase==='draft'&&!S.mine,tg:'#cards',tx:'Agora toque numa das peças (cada uma tem dois terrenos). Na dúvida, toque no "i" da peça para ver o que ela faz.'},
  {id:'place',when:()=>S.phase==='draft'&&S.mine,tg:'#board',tx:'Agora toque numa casa ao lado do castelo para ver a peça ali. Ela precisa encostar no castelo ou num terreno igual. O círculo mostra até onde as tropas daquele quadrado alcançam. Toque de novo (ou em "Colocar aqui") para confirmar.'},
  {id:'enemy',when:()=>S.phase==='draft',tg:'#cards',tx:'Ao escolher, olhe também as outras peças: a de borda vermelha é a que o inimigo vai levar, e o texto vermelho mostra quanto o exército dele cresce. Escolha pensando nas duas coisas!',ok:1},
  {id:'defend',when:()=>S.phase==='ready',tg:'#acts .go',tx:'Seu reino está pronto. A linha tracejada mostra o caminho dos inimigos até o castelo. Toque em "Defender!".'},
  {id:'wave',when:()=>S.phase==='wave'||S.phase==='between',tg:'#board',tx:'Suas tropas atacam sozinhas quem passa no alcance delas, e o castelo atira flechas em quem chega perto. Quem chega ao castelo tira vida (o número vermelho). Se zerar, você perde.'},
  {id:'armor',when:()=>S.phase==='draft',tg:null,tx:'Armadura: ogros, cavaleiros, nômades, elites e o chefe têm armadura e levam menos dano de cada golpe. Golpes fortes (lanceiros do campo) sofrem pouco com ela, e o veneno da terra sombria ignora armadura por completo: é a melhor arma contra ogros e o chefe.',ok:1},
+ {id:'bonus',when:()=>S.phase==='draft',tg:null,tx:'Prêmios: na Jornada, quem derrota um chefe ganha um baú. Guarde e abra quando precisar, escolhendo entre +1 peça (você fica com duas numa rodada), destruir uma peça do reino inimigo ou +10 de vida no castelo. Também dá para trocar as 3 peças da rodada pagando um pouco de vida.',ok:1},
  {id:'loop',when:()=>S.phase==='draft',tg:null,tx:'É isso! Toda rodada é escolher, encaixar e defender. Dicas: terrenos iguais juntos e coroas deixam as tropas mais fortes, montanha e lago desviam o caminho, e nunca deixe terra sombria para o inimigo.',ok:1}
 ];
 function endTut(){TUT.on=false;save.tut=1;persist();renderTut()}
 function renderTut(){document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));const tip=$('tip');
  if(!TUT.on||!S){tip.hidden=true;return}let st=null;for(const k of STEPS){if(TUT.done[k.id])continue;if(k.when())st=k;break}
- if(!st){tip.hidden=true;return}tip.hidden=false;$('tipT').textContent=st.tx;const b=$('tipB');b.innerHTML='';
+ if(!st){tip.hidden=true;return}tip.hidden=false;$('tipT').innerHTML='';$('tipT').append(st.tx);if(st.html)$('tipT').insertAdjacentHTML('beforeend',st.html());tip.classList.toggle('wide',!!st.html);const b=$('tipB');b.innerHTML='';
  if(st.ok){const o=document.createElement('button');o.className='go';o.textContent='Entendi';o.onclick=()=>{TUT.done[st.id]=1;if(st.id==='loop')endTut();else renderTut()};b.appendChild(o)}
  const k=document.createElement('button');k.className='skip';k.textContent='Pular tutorial';k.onclick=endTut;b.appendChild(k);
  if(st.tg)document.querySelector(st.tg)?.classList.add('tut-hl')}

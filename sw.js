@@ -1,4 +1,4 @@
-const V='reinos-202612262026';
+const V='reinos-202612262154';
 const FILES=['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'assets/batedor_b.webp', 'assets/batedor_f.webp', 'assets/campo.webp', 'assets/campo_anim.webp', 'assets/castelo.webp', 'assets/cavaleiro_f.webp', 'assets/chefe_b.webp', 'assets/chefe_f.webp', 'assets/deserto.webp', 'assets/espectro_b.webp', 'assets/espectro_f.webp', 'assets/floresta.webp', 'assets/floresta_anim.webp', 'assets/gob_b.webp', 'assets/gob_f.webp', 'assets/grama.webp', 'assets/lago.webp', 'assets/lago_anim.webp', 'assets/montanha.webp', 'assets/nomade_b.webp', 'assets/nomade_f.webp', 'assets/ogro_b.webp', 'assets/ogro_f.webp', 'assets/pasto.webp', 'assets/pasto_anim.webp', 'assets/portao.webp', 'assets/sombria.webp', 'assets/sombria_anim.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
