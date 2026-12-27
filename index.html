@@ -97,6 +97,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;
 
 <style>
 
+#nxw{position:absolute;right:20px;top:calc(var(--hudb,70px) + 96px);z-index:3;display:block;text-align:left;padding:12px 12px 8px!important;min-height:0;max-width:210px;font:inherit;cursor:pointer}#nxw[hidden]{display:none}
+#nxw b{font-size:13px;display:flex;align-items:center;gap:6px}#nxw .i{display:inline-block;width:16px;height:16px;border-radius:50%;background:#2a1a0c;color:#f6e3b3;font:italic 800 11px/16px Georgia,serif;text-align:center}
+#nxw .ic{display:flex;flex-wrap:wrap;gap:2px 8px;margin:4px 0 2px}#nxw .ic span{display:flex;align-items:center;font-weight:800;font-size:14px}#nxw .ic img{height:34px;margin-right:1px}#nxw .bs{color:#a3321f}#nxw small{color:#6e5537;font-size:11px}
+.best{display:grid;gap:8px}.be{display:flex;gap:10px;align-items:center;text-align:left}.be>img{width:56px;height:56px;object-fit:contain;flex:none}.be b{display:block;font-size:15px}.be span{display:block;font-size:13px;color:#4a361f}
+.be .ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.be .ch i{font-style:normal;font-size:12px;background:rgba(90,55,20,.12);border-radius:8px;padding:1px 7px;display:flex;align-items:center;gap:4px}.be .ch .fr img{width:16px;height:16px;border-radius:3px}
+@media(max-width:560px){#nxw{max-width:170px;top:auto;right:auto;left:20px;bottom:222px}#nxw .ic img{height:26px}}
 .menu{text-align:center;padding:10px 6px 4px}.menu .logo{font-size:clamp(34px,7vw,46px);margin:4px 0 2px}.menu .tag{margin:0 0 18px;color:#6e5537}
 .menu button{display:block;width:100%;max-width:300px;margin:10px auto 0}.menu .big{font-size:20px;padding:14px}.menu .lvl{margin:0 0 6px;font-weight:700}
 #ov:has(.menu) .in{max-width:400px}
@@ -565,6 +571,30 @@ function dangerMap(){const d=new Array(N*N).fill(0);
 const CAS=()=>window.CAS??{r:1.8,d:5,rate:1},GSP=()=>window.GSP??.8,HPF=()=>window.HPF??1.35;
 const hit=(e,d,src)=>{const v=Math.max(d*.3,d-e.armor*BAL.arm);e.hp-=v;const W=S.ws;if(W&&src){W.dmg[src]=(W.dmg[src]||0)+v;if(S.fx.length<140)S.fx.push({k:'dn',v,x:e.x,y:e.y,c:src,t:.7,o:((S.fx.length*37)%9-4)/14})}};
 function autoSpeed(){const pv=S.auto;S.auto=(!S.queue.length&&S.enemies.length&&S.enemies.length<=3&&S.enemies.every(e=>!e.elite&&e.type!=='chefe')&&waveSafe())?2:1;if(pv!==S.auto)ui()}
+
+const EDESC={soldado:'O básico. Sem armadura.',cavaleiro:'Rápido, com armadura leve.',batedor:'Muito rápido e frágil. Desvia das suas tropas.',ogro:'Lento e muito forte, armadura pesada. Use lanceiros ou veneno.',espectro:'Voa por cima de muros e lagos. Imune ao veneno.',nomade:'Não fica lento no deserto. Desvia das tropas.',chefe:'O chefe: vida e armadura enormes. Vem pelo portão marcado.'};
+const EICO={};function enemyIcon(t){if(EICO[t])return EICO[t];const sp=SPRT[t]&&SPRT[t].f;if(!sp||!sp.ok)return '';const c=document.createElement('canvas');c.width=sp.w;c.height=sp.h;c.getContext('2d').drawImage(sp.img,0,0,sp.w,sp.h,0,0,sp.w,sp.h);return EICO[t]=c.toDataURL()}
+function bestiary(){const from=t=>Object.keys(ETER).find(k=>ETER[k]===t);
+ overlay(`<h2>Inimigos</h2><p class="note" style="margin:0 0 8px">❤ vida · 🥾 velocidade · 🛡 armadura · 🏰 dano no castelo</p><div class="best">`+Object.keys(EN).map(t=>{const E=EN[t],k=from(t);return `<div class="be"><img src="${enemyIcon(t)}" alt=""><div><b>${E.n}</b><span>${EDESC[t]}</span><span class="ch"><i title="Vida">❤ ${E.hp}</i><i title="Velocidade">🥾 ${fmt(E.sp)}</i><i title="Armadura">🛡 ${E.armor}</i><i title="Dano no castelo">🏰 −${E.dmg}</i>${k?`<i class="fr"><img src="assets/top_${k}.webp" alt="">vem de ${T[k].n.toLowerCase()}</i>`:''}</span></div></div>`}).join('')+`</div><p class="note">♛ Elite: 2,2× a vida, +2 de armadura, +1 de dano no castelo.</p><button class="go" data-close style="width:100%">Voltar ao jogo</button>`)}
+function gatePlan(){const gs=gates();if(!gs.length)return null;let f;try{f=flow()}catch(e){return null}
+ const op=open(f),key=p=>gs.findIndex(g=>g.x===p.x&&g.y===p.y),ord=[...op].sort((a,b)=>key(a)-key(b));if(!ord.length)return null;
+ let walk=0,fly=0,boss=false,exact=false;
+ if(S.phase==='ready'&&S.queue&&S.queue.length){exact=true;for(const q of S.queue){if(q.type==='chefe')boss=true;else if(EN[q.type].fly)fly++;else walk++}}
+ else{const et=S.mine?predictEnemy(S.mine):null,{f:ff,rows}=forecast(et?statsWith(et):undefined);boss=ff.boss&&S.mode!=='tutorial';for(const[k,v]of rows){if(EN[k].fly)fly+=v;else walk+=v}walk=Math.round(walk);fly=Math.round(fly)}
+ const cnt=gs.map(()=>0);for(let i=1;i<=walk;i++){const p=ord[i%ord.length];cnt[key(p)]++}
+ return{cnt,fly,boss,exact,bi:bossGateIdx()}}
+function gateBadges(g){if(S.ev||!(S.phase==='draft'||S.phase==='ready'))return;const pl=gatePlan();if(!pl)return;const gs=gates();
+ gs.forEach((p,i)=>{const n=pl.cnt[i];const x=p.x+1+p.o[0],y=p.y+1+p.o[1],[cx,cy]=P((x+.5)*cs,(y+.5)*cs),bos=pl.boss&&i===pl.bi&&!S.bossKilled,Y=cy-IK.W*(bos?1.02:.66),txt=(pl.exact?'':'~')+n+(n===1?' inimigo':' inimigos');
+  g.font=`800 ${Math.max(11,cs*.2)}px Inter,sans-serif`;const w=g.measureText(txt).width+18,h=Math.max(20,cs*.34);
+  g.fillStyle='rgba(42,13,10,.88)';g.strokeStyle='#f0c674';g.lineWidth=2;g.beginPath();g.roundRect(cx-w/2,Y-h/2,w,h,h/2);g.fill();g.stroke();g.fillStyle='#fff3d0';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,cx,Y+1)})}
+function nextPanel(){let p=$('nxw');if(!p){p=document.createElement('button');p.id='nxw';p.className='papiro';p.title='Ver o que cada inimigo faz';p.onclick=bestiary;document.body.appendChild(p)}
+ if(!S||S.ev||!(S.phase==='draft'||S.phase==='ready')){p.hidden=true;return}
+ let rows,boss,hpm;if(S.phase==='ready'&&S.queue){const c={};for(const q of S.queue)if(q.type!=='chefe')c[q.type]=(c[q.type]||0)+1;rows=Object.entries(c).sort((a,b)=>b[1]-a[1]);boss=S.queue.some(q=>q.type==='chefe');hpm=S.hpMult}
+ else{const et=S.mine?predictEnemy(S.mine):null,{f,rows:r}=forecast(et?statsWith(et):undefined);rows=r.map(([k,v])=>[k,Math.round(v)]).filter(([,v])=>v>0);boss=f.boss&&S.mode!=='tutorial';hpm=f.hpMult}
+ const pl=gatePlan();
+ p.innerHTML=`<b>Próxima onda <span class="i">i</span></b><div class="ic">`+rows.map(([k,v])=>`<span title="${EN[k].n}"><img src="${enemyIcon(k)}" alt="">${S.phase==='ready'?'':'~'}${v}</span>`).join('')+(boss?`<span class="bs" title="${EN.chefe.n}"><img src="${enemyIcon('chefe')}" alt="">♛</span>`:'')+`</div><small>vida ×${fmt(hpm*HPF())}${pl&&pl.fly?` · ${pl.fly} voando`:''}</small>`;
+ p.hidden=false;if(innerWidth<=560){const cd=$('cards').getBoundingClientRect();p.style.bottom=Math.max(120,innerHeight-cd.top+18)+'px'}else p.style.bottom=''}
+
 const SRCN={campo:'Lanceiros',floresta:'Arqueiros',pasto:'Cavalaria',sombria:'Veneno',castelo:'Castelo'};
 function showSummary(){const W=S.ws;if(!W)return;let p=$('sumy');if(!p){p=document.createElement('div');p.id='sumy';p.className='papiro';document.body.appendChild(p);p.onclick=()=>p.hidden=true}
  const k=Object.values(W.kill).reduce((a,b)=>a+b,0),l=Object.values(W.leak).reduce((a,b)=>a+b,0),d=Object.entries(W.dmg).sort((a,b)=>b[1]-a[1]),tot=d.reduce((a,b)=>a+b[1],0)||1;
@@ -741,7 +771,7 @@ function rangeCells(g,cells,r,t,k=0){const set=new Set();for(const[a,b]of cells)
 function waveSafe(){return S&&S.phase==='wave'&&!S.queue.length&&S.enemies.reduce((a,e)=>a+e.dmg,0)<S.hp}
 function draw(){
  if(!S)return;const g=ctx;flatT(g);g.clearRect(0,0,cv.width,cv.height);view();IK.ox+=SHK.x;IK.oy+=SHK.y;
- isoBoard(g);flatT(g);drawDust(g);if(!S.ev)bossMark(g);if(S.ev){isoT(g);evHi(g);flatT(g);isoBadges(g);return}isoBadges(g);isoT(g);
+ isoBoard(g);flatT(g);drawDust(g);if(!S.ev)bossMark(g);gateBadges(g);if(S.ev){isoT(g);evHi(g);flatT(g);isoBadges(g);return}isoBadges(g);isoT(g);
  // portões
  for(const p of []){const X=(p.x+1+p.o[0])*cs,Y=(p.y+1+p.o[1])*cs;
   g.fillStyle='#5a1f17';g.beginPath();g.roundRect(X+cs*.12,Y+cs*.12,cs*.76,cs*.76,cs*.12);g.fill();
@@ -854,7 +884,7 @@ function renderTut(){document.querySelectorAll('.tut-hl').forEach(e=>e.classList
  if(st.tg)document.querySelector(st.tg)?.classList.add('tut-hl')}
 const HOW=`<ol class="how"><li><div><b>Escolha uma peça</b></div></li><li><div><b>Encaixe no seu reino</b></div></li><li><div><b>Defenda o castelo</b></div></li></ol>`;
 function ui(){
- if(!S)return;
+ if(!S)return;setTimeout(nextPanel,0);
  $('sLv').innerHTML=S.mode==='tutorial'?'Tutorial':`${S.li+1} · ${S.lv.n}`+(S.mode==='journey'?` <span class="flags" title="Estandartes: tentativas antes de voltar ao começo do capítulo">${flags(J().est)}</span>`:'');$('sRd').textContent=`${Math.min(S.round,S.lv.rounds)}/${S.lv.rounds}`;$('sDk').textContent=S.deck.length;
  $('sHp').textContent=`${Math.max(0,Math.round(S.hp))}/${S.maxhp}`;$('hpI').style.width=Math.max(0,S.hp/S.maxhp*100)+'%';
  const msg=$('msg'),sub=$('sub');$('cards').innerHTML='';$('acts').innerHTML='';$('prev').innerHTML='';
@@ -904,7 +934,7 @@ function addBtn(t,f,cls){const b=document.createElement('button');b.textContent=
 function overlay(h){$('ovIn').innerHTML=h;$('ov').hidden=false;const bt=$('bTut');if(bt)bt.onclick=()=>newGame(0,true,'tutorial');const q=x=>$('ovIn').querySelector(x);if(q('[data-go]'))q('[data-go]').onclick=playJourney;if(q('[data-close]'))q('[data-close]').onclick=()=>{$('ov').hidden=true};if(q('[data-new]'))q('[data-new]').onclick=ev=>{const b=ev.currentTarget;if(b.dataset.sure)return newJourney();b.dataset.sure=1;b.textContent='Tem certeza? Você perde todo o progresso. Toque de novo';b.style.borderColor='var(--red)'};$('ovIn').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>newGame(+b.dataset.l))}
 $('leg').innerHTML=TK.map(t=>`<div><i class="sw" style="background:${T[t].c}"></i> <b>${T[t].n}</b>: ${T[t].unit}</div>`).join('');
 
-$('bHelp').onclick=()=>overlay(`<h2>Como jogar</h2>${HOW}${guiaHTML()}<button class="go" id="bTut" style="width:100%">Jogar o tutorial</button><button style="width:100%;margin-top:8px" onclick="document.getElementById('ov').hidden=true">Voltar ao jogo</button>`);
+$('bHelp').onclick=()=>{overlay(`<h2>Como jogar</h2>${HOW}${guiaHTML()}<button id="bBest" style="width:100%;margin:10px 0 0">Ver os inimigos</button><button class="go" id="bTut" style="width:100%">Jogar o tutorial</button><button style="width:100%;margin-top:8px" onclick="document.getElementById('ov').hidden=true">Voltar ao jogo</button>`);$('bBest').onclick=bestiary};
 $('bLv').onclick=()=>overlay(`<h2>Jornada</h2>${journeyView()}${S&&S.phase!=='over'?'<button style="width:100%;margin-top:8px" data-close>Voltar ao jogo</button>':''}<p class="note">Jogar o nível começa a partida atual de novo.</p>`);
 $('rot').onclick=rotate;$('bSnd').onclick=()=>SND.cycle();SND.btn();document.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.id!=='bSnd')SND.play('click')});$('bEv').onclick=toggleEv;$('zin').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,V.z*1.35);$('zout').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,V.z/1.35);$('zre').onclick=()=>{V.z=1;V.px=V.py=0;view();draw()};
 
