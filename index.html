@@ -96,6 +96,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;
 </header>
 
 <style>
+
+.menu{text-align:center;padding:10px 6px 4px}.menu .logo{font-size:clamp(34px,7vw,46px);margin:4px 0 2px}.menu .tag{margin:0 0 18px;color:#6e5537}
+.menu button{display:block;width:100%;max-width:300px;margin:10px auto 0}.menu .big{font-size:20px;padding:14px}.menu .lvl{margin:0 0 6px;font-weight:700}
+#ov:has(.menu) .in{max-width:400px}
 .papiro{position:relative;background:radial-gradient(ellipse at 20% 15%,rgba(255,252,235,.75),transparent 55%),radial-gradient(ellipse at 85% 90%,rgba(150,95,35,.22),transparent 60%),repeating-linear-gradient(92deg,rgba(110,70,25,.05) 0 1px,transparent 1px 5px),repeating-linear-gradient(1deg,rgba(110,70,25,.04) 0 2px,transparent 2px 9px),linear-gradient(#f4e3b6,#e6cb8e)!important;border:none!important;border-radius:3px!important;box-shadow:inset 0 0 28px rgba(120,70,20,.38),inset 0 0 4px rgba(90,50,15,.4),0 10px 26px rgba(0,0,0,.5)!important;color:#2a1a0c!important}
 .papiro::before,.papiro::after{content:'';position:absolute;left:-12px;right:-12px;height:18px;border-radius:9px;background:linear-gradient(#5a3818,#c79a5a 22%,#f3dca5 45%,#c3955a 70%,#4a2c12);box-shadow:0 3px 6px rgba(0,0,0,.45);z-index:3;pointer-events:none}
 .papiro::before{top:-9px}.papiro::after{bottom:-9px}
@@ -216,7 +220,7 @@ const T={
  deserto:{n:'Deserto',c:'#e7b878',pass:1,slow:.4,stime:3,unit:'Quem pisa fica bem mais lento, e a areia continua atrasando por 3 segundos depois que ele sai'}
 };
 const TK=Object.keys(T);
-const GUIA={campo:['Lanceiros','alcance curto e golpe forte; sofrem pouco com armadura'],floresta:['Arqueiros','o maior alcance do jogo, acertam de longe'],pasto:['Cavalaria','atropela até 3 inimigos de uma vez, ótima contra grupos'],sombria:['Veneno','envenena quem passa perto e FURA ARMADURA; nas mãos do inimigo vira espectros'],deserto:['Areia','deixa os inimigos bem mais lentos'],lago:['Vida','bloqueia o caminho e dá vida ao castelo; lagos juntos dão ainda mais'],montanha:['Muralha','bloqueia o caminho e fortalece as regiões vizinhas']};
+const GUIA={campo:['Lanceiros','golpe forte'],floresta:['Arqueiros','atiram de longe'],pasto:['Cavalaria','acerta 3 de uma vez'],sombria:['Veneno','fura armadura'],deserto:['Areia','deixa lento'],lago:['Vida','+vida no castelo'],montanha:['Muralha','bloqueia o caminho']};
 const GORD=['campo','floresta','pasto','sombria','deserto','lago','montanha'];
 function guiaHTML(){return '<div class="guia">'+GORD.map(k=>`<div><img src="assets/${k}.webp" alt=""><b>${T[k].n} → ${GUIA[k][0]}</b><span>${GUIA[k][1]}</span></div>`).join('')+'</div>'}
 const BAL={c0:.8,c1:.45,hpg:.06,cnt:.9,arm:.5,el:.5};
@@ -609,6 +613,10 @@ function J(){if(!save.j)save.j={lv:0,chInv:{extra:0,steal:0,heal:0}};if(save.j.e
 const flags=n=>'⚑'.repeat(Math.max(0,n))+'<span style="opacity:.25">'+'⚑'.repeat(Math.max(0,3-n))+'</span>';
 function playJourney(){const j=J();if(j.done)return newJourney();j.lvInv={...inv()};persist();newGame(j.lv,!save.tut&&j.lv===0,'journey')}
 function newJourney(){save.j={lv:0,est:3,chInv:{extra:0,steal:0,heal:0}};save.inv={extra:0,steal:0,heal:0};persist();playJourney()}
+function startMenu(){const j=J(),first=!save.tut;
+ overlay(`<div class="menu"><h2 class="logo">Reinos e Ondas</h2><p class="tag">Monte seu reino. Defenda o castelo.</p>
+ ${first?'<button class="go big" id="bTut">▶ Começar</button><button data-go>Pular tutorial e jogar</button>':`<p class="lvl">${j.done?'Jornada completa!':`Nível ${j.lv+1} · ${LV[j.lv].n}`} <span class="flags">${flags(j.est)}</span></p><button class="go big" data-go>▶ ${j.done?'Nova jornada':'Jogar'}</button><button id="bFases">Fases</button><button id="bTut">Tutorial</button>`}</div>`);
+ const f=$('bFases');if(f)f.onclick=()=>$('bLv').click()}
 function journeyView(){const j=J(),v=inv();
  const cur=j.done?-1:chOf(j.lv);const ch=CH.map((c,ci)=>ci!==cur?`<div class="lvrow ${j.done||ci<cur?'ok':'lock'}"><span><b>${c.n}</b><small>níveis ${c.from+1} a ${c.to+1}</small></span><em>${j.done||ci<cur?'concluído':'bloqueado'}</em></div>`:`<div class="chap"><b>${c.n}</b>${LV.slice(c.from,c.to+1).map((l,k)=>{const i=c.from+k,st=j.done||i<j.lv?'ok':i===j.lv?'cur':'lock';
   return `<div class="lvrow ${st}"><span>${i+1}. ${l.n}<small>${l.size}×${l.size} · ${l.rounds} ondas · ${l.gates.length} ${l.gates.length>1?'portões':'portão'}</small></span><em>${st==='ok'?'vencido':st==='cur'?'próximo':''}</em></div>`}).join('')}</div>`).join('');
@@ -804,22 +812,22 @@ function card(t,i,label,cls,click){const b=document.createElement(click?'button'
  if(click&&t.by){b.disabled=true;b.classList.add(t.by==='p'?'p':'e')}
  if(click)b.onclick=()=>selectCard(i);$('cards').appendChild(b)}
 function showInfo(t,anchor){let p=$('info');if(!p){p=document.createElement('div');p.id='info';p.className='papiro';document.body.appendChild(p);document.addEventListener('pointerdown',e=>{const q=$('info');if(q&&!q.hidden&&!q.contains(e.target)&&!e.target.classList.contains('ib'))q.hidden=true},true)}
- p.innerHTML='<button class="x" aria-label="Fechar">×</button>'+t.h.map(h=>{const k=h.t,e=ETER[k];return `<div class="it"><img src="assets/${k}.webp" alt=""><div><b>${T[k].n}${h.cr?' '+'♛'.repeat(h.cr):''} → ${GUIA[k][0]}</b><span>${T[k].unit}</span><span class="v">Esta metade: ${halfStat(h)||'—'}</span><span class="r">Se ficar com o inimigo: ${e?'mais '+EN[e].n.toLowerCase():'não fortalece o exército'}</span></div></div>`}).join('')+'<p class="note">Terrenos iguais encostados formam uma região: quanto maior a região e mais coroas ♛, mais forte.</p>';
+ p.innerHTML='<button class="x" aria-label="Fechar">×</button>'+t.h.map(h=>{const k=h.t,e=ETER[k];return `<div class="it"><img src="assets/${k}.webp" alt=""><div><b>${T[k].n}${h.cr?' '+'♛'.repeat(h.cr):''} → ${GUIA[k][0]}</b><span>${GUIA[k][1]}</span><span class="r">${e?'Se o inimigo pegar: +'+EN[e].n.toLowerCase():'O inimigo não ganha nada'}</span></div></div>`}).join('')+'';
  p.querySelector('.x').onclick=()=>p.hidden=true;p.hidden=false;
  const r=anchor.getBoundingClientRect(),w=Math.min(380,innerWidth-40);p.style.width=w+'px';p.style.left=Math.max(20,Math.min(innerWidth-w-20,r.left+r.width/2-w/2))+'px';
  const ph=p.offsetHeight;p.style.top=Math.max(8,(r.top-ph-18>8?r.top-ph-18:Math.min(innerHeight-ph-8,r.bottom+18)))+'px'}
 const TUT={on:false,done:{},count:0};
 function tutEv(e){if(!TUT.on)return;const d=TUT.done;if(e==='select')d.pick=1;if(e==='placed'){TUT.count++;d.pick=d.place=1;if(TUT.count>=2)d.enemy=1}if(e==='wave')d.defend=1;if(e==='won')d.wave=1}
 const STEPS=[
- {id:'terr',when:()=>S.phase==='draft'&&!S.mine,tg:null,tx:'Bem-vindo! Seu castelo fica no meio do tabuleiro e os inimigos saem do portão vermelho. Cada terreno que você coloca vira uma defesa:',html:guiaHTML,ok:1},
- {id:'pick',when:()=>S.phase==='draft'&&!S.mine,tg:'#cards',tx:'Agora toque numa das peças (cada uma tem dois terrenos). Na dúvida, toque no "i" da peça para ver o que ela faz.'},
- {id:'place',when:()=>S.phase==='draft'&&S.mine,tg:'#board',tx:'Agora toque numa casa ao lado do castelo para ver a peça ali. Ela precisa encostar no castelo ou num terreno igual. O círculo mostra até onde as tropas daquele quadrado alcançam. Toque de novo (ou em "Colocar aqui") para confirmar.'},
- {id:'enemy',when:()=>S.phase==='draft',tg:'#cards',tx:'Ao escolher, olhe também as outras peças: a de borda vermelha é a que o inimigo vai levar, e o texto vermelho mostra quanto o exército dele cresce. Escolha pensando nas duas coisas!',ok:1},
- {id:'defend',when:()=>S.phase==='ready',tg:'#acts .go',tx:'Seu reino está pronto. A linha tracejada mostra o caminho dos inimigos até o castelo. Toque em "Defender!".'},
- {id:'wave',when:()=>S.phase==='wave'||S.phase==='between',tg:'#board',tx:'Suas tropas atacam sozinhas quem passa no alcance delas, e o castelo atira flechas em quem chega perto. Quem chega ao castelo tira vida (o número vermelho). Se zerar, você perde.'},
- {id:'armor',when:()=>S.phase==='draft',tg:null,tx:'Armadura: ogros, cavaleiros, nômades, elites e o chefe têm armadura e levam menos dano de cada golpe. Golpes fortes (lanceiros do campo) sofrem pouco com ela, e o veneno da terra sombria ignora armadura por completo: é a melhor arma contra ogros e o chefe.',ok:1},
- {id:'bonus',when:()=>S.phase==='draft',tg:null,tx:'Prêmios: na Jornada, quem derrota um chefe ganha um baú. Guarde e abra quando precisar, escolhendo entre +1 peça (você fica com duas numa rodada), destruir uma peça do reino inimigo ou +10 de vida no castelo. Também dá para trocar as 3 peças da rodada pagando um pouco de vida.',ok:1},
- {id:'loop',when:()=>S.phase==='draft',tg:null,tx:'É isso! Toda rodada é escolher, encaixar e defender. Dicas: terrenos iguais juntos e coroas deixam as tropas mais fortes, montanha e lago desviam o caminho, e nunca deixe terra sombria para o inimigo.',ok:1}
+ {id:'terr',when:()=>S.phase==='draft'&&!S.mine,tg:null,tx:'Bem-vindo! Cada terreno vira uma defesa:',html:guiaHTML,ok:1},
+ {id:'pick',when:()=>S.phase==='draft'&&!S.mine,tg:'#cards',tx:'Toque numa peça. O "i" mostra o que ela faz.'},
+ {id:'place',when:()=>S.phase==='draft'&&S.mine,tg:'#board',tx:'Toque numa casa perto do castelo. Toque de novo para colocar.'},
+ {id:'enemy',when:()=>S.phase==='draft',tg:'#cards',tx:'Cuidado: a peça de borda vermelha vai para o inimigo e deixa o exército dele mais forte.',ok:1},
+ {id:'defend',when:()=>S.phase==='ready',tg:'#acts .go',tx:'Pronto! Toque em "Defender!".'},
+ {id:'wave',when:()=>S.phase==='wave'||S.phase==='between',tg:'#board',tx:'Suas tropas atacam sozinhas. Não deixe ninguém chegar ao castelo!'},
+ {id:'armor',when:()=>S.phase==='draft',tg:null,tx:'Inimigos com armadura levam menos dano. O veneno da terra sombria fura armadura.',ok:1},
+ {id:'bonus',when:()=>S.phase==='draft',tg:null,tx:'Derrotou um chefe? Você ganha um baú com um prêmio para usar quando quiser.',ok:1},
+ {id:'loop',when:()=>S.phase==='draft',tg:null,tx:'É isso: escolha, encaixe e defenda! Terrenos iguais juntos ficam mais fortes.',ok:1}
 ];
 function endTut(){TUT.on=false;save.tut=1;persist();renderTut()}
 function renderTut(){document.querySelectorAll('.tut-hl').forEach(e=>e.classList.remove('tut-hl'));const tip=$('tip');
@@ -828,7 +836,7 @@ function renderTut(){document.querySelectorAll('.tut-hl').forEach(e=>e.classList
  if(st.ok){const o=document.createElement('button');o.className='go';o.textContent='Entendi';o.onclick=()=>{TUT.done[st.id]=1;if(st.id==='loop')endTut();else renderTut()};b.appendChild(o)}
  const k=document.createElement('button');k.className='skip';k.textContent='Pular tutorial';k.onclick=endTut;b.appendChild(k);
  if(st.tg)document.querySelector(st.tg)?.classList.add('tut-hl')}
-const HOW=`<ol class="how"><li><div><b>Escolha uma peça</b><span>A cada rodada aparecem 3 peças com dois terrenos cada.</span></div></li><li><div><b>Encaixe no seu reino</b><span>Terrenos iguais juntos formam regiões, e regiões grandes ou com coroa viram tropas mais fortes. Montanhas e lagos desviam o caminho.</span></div></li><li><div><b>Cuidado com o que sobra</b><span>O inimigo leva uma das peças que você não pegou, e o exército dele cresce com ela.</span></div></li><li><div><b>Defenda o castelo</b><span>Suas tropas atacam sozinhas os invasores. Sobreviva a todas as ondas para vencer.</span></div></li></ol>`;
+const HOW=`<ol class="how"><li><div><b>Escolha uma peça</b></div></li><li><div><b>Encaixe no seu reino</b></div></li><li><div><b>Defenda o castelo</b></div></li></ol>`;
 function ui(){
  if(!S)return;
  $('sLv').innerHTML=S.mode==='tutorial'?'Tutorial':`${S.li+1} · ${S.lv.n}`+(S.mode==='journey'?` <span class="flags" title="Estandartes: tentativas antes de voltar ao começo do capítulo">${flags(J().est)}</span>`:'');$('sRd').textContent=`${Math.min(S.round,S.lv.rounds)}/${S.lv.rounds}`;$('sDk').textContent=S.deck.length;
@@ -880,7 +888,7 @@ function addBtn(t,f,cls){const b=document.createElement('button');b.textContent=
 function overlay(h){$('ovIn').innerHTML=h;$('ov').hidden=false;const bt=$('bTut');if(bt)bt.onclick=()=>newGame(0,true,'tutorial');const q=x=>$('ovIn').querySelector(x);if(q('[data-go]'))q('[data-go]').onclick=playJourney;if(q('[data-close]'))q('[data-close]').onclick=()=>{$('ov').hidden=true};if(q('[data-new]'))q('[data-new]').onclick=ev=>{const b=ev.currentTarget;if(b.dataset.sure)return newJourney();b.dataset.sure=1;b.textContent='Tem certeza? Você perde todo o progresso. Toque de novo';b.style.borderColor='var(--red)'};$('ovIn').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>newGame(+b.dataset.l))}
 $('leg').innerHTML=TK.map(t=>`<div><i class="sw" style="background:${T[t].c}"></i> <b>${T[t].n}</b>: ${T[t].unit}</div>`).join('');
 
-$('bHelp').onclick=()=>overlay(`<h2>Como jogar</h2>${HOW}<button class="go" id="bTut" style="width:100%">Jogar o tutorial</button><button style="width:100%;margin-top:8px" onclick="document.getElementById('ov').hidden=true">Voltar ao jogo</button>`);
+$('bHelp').onclick=()=>overlay(`<h2>Como jogar</h2>${HOW}${guiaHTML()}<button class="go" id="bTut" style="width:100%">Jogar o tutorial</button><button style="width:100%;margin-top:8px" onclick="document.getElementById('ov').hidden=true">Voltar ao jogo</button>`);
 $('bLv').onclick=()=>overlay(`<h2>Jornada</h2>${journeyView()}${S&&S.phase!=='over'?'<button style="width:100%;margin-top:8px" data-close>Voltar ao jogo</button>':''}<p class="note">Jogar o nível começa a partida atual de novo.</p>`);
 $('rot').onclick=rotate;$('bSnd').onclick=()=>SND.cycle();SND.btn();document.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.id!=='bSnd')SND.play('click')});$('bEv').onclick=toggleEv;$('zin').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,V.z*1.35);$('zout').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,V.z/1.35);$('zre').onclick=()=>{V.z=1;V.px=V.py=0;view();draw()};
 
@@ -934,7 +942,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
 requestAnimationFrame(loop);
 window.__rw={reroll,LV,waveSpec,expected,statsWith,predictEnemy,eStats,EN,T,slowF,P,get cs(){return cs},V,nextDraft,BAL,victory,defeat,J,inv,get S(){return S},newGame,selectCard,canPlace,placeAt,discard,startWave,step,regions,flow,open,trace,dangerMap,cellsFor,allOpen};
 size();
-overlay(`<h2>Reinos e Ondas</h2><p>Defenda seu castelo montando um reino com peças de terreno.</p>${HOW}<button class="go" id="bTut" style="width:100%">${save.tut?'Jogar o tutorial de novo':'Começar pelo tutorial'}</button><h3 style="margin:18px 0 6px">Jornada</h3>${journeyView()}<p class="note">Protótipo: formas simples no lugar das artes finais.</p>`);
+startMenu();
 }
 </script>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>
