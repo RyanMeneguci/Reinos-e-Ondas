@@ -281,13 +281,13 @@ const SIDE={N:'Norte',E:'Leste',S:'Sul',W:'Oeste'};
 const LV=[
  {n:'A aldeia',size:5,rounds:5,gates:[['N',2]],str:0.9,start:1},
  {n:'Dois caminhos',size:5,rounds:6,gates:[['N',1],['E',3]],str:1.1,start:2},
- {n:'A fronteira',size:7,rounds:6,gates:[['N',3]],str:1.2,start:2},
- {n:'Dois flancos',size:7,rounds:7,gates:[['N',1],['E',5]],str:.92,start:3},
- {n:'Cerco',size:7,rounds:8,gates:[['N',4],['W',1],['E',5]],str:1.33,start:3},
- {n:'Por todos os lados',size:7,rounds:9,gates:[['N',1],['E',1],['S',5],['W',5]],str:1.5,start:4},
- {n:'Terras largas',size:9,rounds:9,gates:[['N',2],['E',6],['S',6]],str:1.35,start:5},
- {n:'Quatro portões',size:9,rounds:10,gates:[['N',6],['E',2],['S',2],['W',6]],str:1.55,start:6},
- {n:'A grande horda',size:9,rounds:12,gates:[['N',4],['E',4],['S',4],['W',4]],str:1.9,start:6}
+ {n:'A fronteira',size:7,rounds:6,gates:[['N',3]],str:0.75,start:2,map:['#######','~=~~~=~','#######','#######','#######','#######','#######']},
+ {n:'Dois flancos',size:7,rounds:7,gates:[['N',1],['E',5]],str:1.35,start:3,map:['#####~#','#####=#','#####~#','#####~#','#####~#','#####~#','#####~#']},
+ {n:'Cerco',size:7,rounds:8,gates:[['N',4],['W',1],['E',5]],str:1.6,start:3,map:['#######','#######','#######','#######','~=~~~=~','#######','#######']},
+ {n:'Por todos os lados',size:7,rounds:9,gates:[['N',1],['E',1],['S',5],['W',5]],str:1.2,start:4,map:['#######','#######','#######','#######','~~=~~~=','#######','#######']},
+ {n:'Terras largas',size:9,rounds:9,gates:[['N',2],['E',6],['S',6]],str:1.55,start:5,map:['..#####..','.#######.','####R####','##R######','#########','######R##','#########','.##R####.','..#####..']},
+ {n:'Quatro portões',size:9,rounds:10,gates:[['N',6],['E',2],['S',2],['W',6]],str:1.4,start:6,map:['..#####..','..#####..','#########','##R###R##','#########','##R###R##','#########','..#####..','..#####..']},
+ {n:'A grande horda',size:9,rounds:12,gates:[['N',4],['E',4],['S',4],['W',4]],str:1.42,start:6,map:['...###...','..#####..','.###R###.','##R###R##','#########','##R###R##','.###R###.','..#####..','...###...']}
 ];
 let save={unlocked:1};
 try{save=JSON.parse(localStorage.getItem('reinos-ondas-3'))||save}catch(e){}
@@ -297,7 +297,7 @@ const cv=$('board'),ctx=cv.getContext('2d'),ecv=$('ecv'),ectx=ecv.getContext('2d
 let S=null,cs=60;
 /* ---------- visual isométrico ---------- */
 const ISO=.522,IK={k:1,ox:0,oy:0,W:0};
-const TM={campo:{h:.7625,yl:.3953},castelo:{h:.7094,yl:.3414},deserto:{h:.6281,yl:.2604},floresta:{h:.6844,yl:.3182},grama:{h:.6281,yl:.2609},lago:{h:.6281,yl:.2609},montanha:{h:.6781,yl:.3093},pasto:{h:.6281,yl:.2609},portao:{h:.725,yl:.3568},sombria:{h:.6937,yl:.3282}};
+const TM={rio:{h:.625,yl:.2578},rio2:{h:.625,yl:.2578},ponte:{h:.625,yl:.2578},ponte2:{h:.625,yl:.2578},ruina:{h:.7844,yl:.4172},campo:{h:.7625,yl:.3953},castelo:{h:.7094,yl:.3414},deserto:{h:.6281,yl:.2604},floresta:{h:.6844,yl:.3182},grama:{h:.6281,yl:.2609},lago:{h:.6281,yl:.2609},montanha:{h:.6781,yl:.3093},pasto:{h:.6281,yl:.2609},portao:{h:.725,yl:.3568},sombria:{h:.6937,yl:.3282}};
 const IMG={},TC={};let tcW=0;
 const ANI={campo:{},pasto:{},sombria:{},floresta:{},lago:{}};for(const n in ANI){const i=new Image();i.src='assets/'+n+'_anim.webp';ANI[n].img=i}
 for(const n in TM){const i=new Image();i.onload=()=>{tcW=0;draw()};i.src='assets/'+n+'.webp';IMG[n]=i}
@@ -378,8 +378,10 @@ function drawTile(g,n,gx,gy,al=1,dy=0){const c=tileImg(n);if(!c)return;const[cx,
 function isoBoard(g){const gs=S.ev?[]:gates().map(p=>(p.y+1+p.o[1])*G+(p.x+1+p.o[0]));let pv=null;
  if(!S.ev&&S.phase==='draft'&&S.mine&&S.hover){const c2=cellsFor(...S.hover,S.rot);pv=new Map(c2.map(([a,b],i)=>[(b+1)*G+a+1,S.mine.h[i]]))}
  const order=[];for(let y=0;y<G;y++)for(let x=0;x<G;x++)order.push([x,y]);order.sort((a,b)=>a[0]+a[1]-b[0]-b[1]||a[0]-b[0]);
- for(const[x,y]of order){const inb=x>0&&y>0&&x<=N&&y<=N,q=y*G+x;
-  if(!inb){if(gs.includes(q)){const[px,py]=P((x+.5)*cs,(y+.5)*cs),a=.28+.14*Math.sin(performance.now()/350+q),rg=g.createRadialGradient(px,py-IK.W*.12,0,px,py-IK.W*.12,IK.W*.55);rg.addColorStop(0,`rgba(255,70,40,${a})`);rg.addColorStop(1,'rgba(255,70,40,0)');g.fillStyle=rg;g.fillRect(px-IK.W*.6,py-IK.W*.7,IK.W*1.2,IK.W*1.2);drawTile(g,'portao',x,y)}else drawTile(g,'grama',x,y,.25);continue}
+ const nearLand=(x,y)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(land(x-1+dx,y-1+dy))return true;return false};
+ for(const[x,y]of order){const inb=x>0&&y>0&&x<=N&&y<=N,q=y*G+x,mk=!S.ev&&inb&&mapAt(x-1,y-1);
+  if(mk&&mk!=='void'){drawTile(g,mk,x,y);continue}
+  if(!inb||mk==='void'){if(!S.ev&&!gs.includes(q)&&!nearLand(x,y))continue;if(gs.includes(q)){const[px,py]=P((x+.5)*cs,(y+.5)*cs),a=.28+.14*Math.sin(performance.now()/350+q),rg=g.createRadialGradient(px,py-IK.W*.12,0,px,py-IK.W*.12,IK.W*.55);rg.addColorStop(0,`rgba(255,70,40,${a})`);rg.addColorStop(1,'rgba(255,70,40,0)');g.fillStyle=rg;g.fillRect(px-IK.W*.6,py-IK.W*.7,IK.W*1.2,IK.W*1.2);drawTile(g,'portao',x,y)}else drawTile(g,'grama',x,y,.25);continue}
   const c=(S.ev?S.eg:S.grid)[y-1][x-1],h=pv&&pv.get(q);
   if(h&&!c){drawTile(g,'grama',x,y);continue}
   const dd=c&&dropDy(q);if(dd){drawTile(g,'grama',x,y);drawTile(g,c.t,x,y,dd.al,dd.dy)}else drawTile(g,c?c.t:'grama',x,y);if(c&&c.fl>0&&S.phase==='wave')tileFlash(g,x,y,c.fl/.22);if(c&&c.cr&&!(dd&&dd.dy<-2))isoCrowns(g,c.cr,x,y)}}
@@ -473,9 +475,17 @@ function recompute(){
 }
 
 /* ---------- portões e caminhos ---------- */
-function gate([s,i]){if(s==='N')return{x:i,y:0,o:[0,-1],s};if(s==='S')return{x:i,y:N-1,o:[0,1],s};if(s==='W')return{x:0,y:i,o:[-1,0],s};return{x:N-1,y:i,o:[1,0],s}}
+function mapToast(lv){if(!lv.map)return;const m=lv.map.join(''),t=[];if(m.includes('~'))t.push('🌊 Rio: os inimigos só atravessam pelas pontes');if(m.includes('R'))t.push('🏛 Ruínas bloqueiam o caminho');if(!t.length)return;const nb=[m.includes('~')&&'no rio nem nas pontes',m.includes('R')&&'nas ruínas'].filter(Boolean);t.push('Não dá para construir '+nb.join(' e '));
+ const d=document.createElement('div');d.className='papiro maptoast';d.innerHTML=t.map(x=>`<div>${x}</div>`).join('');document.body.appendChild(d);d.onclick=()=>d.remove();setTimeout(()=>d.remove(),6500)}
+function buildMap(lv){const m=Array.from({length:N},()=>Array(N).fill(null));if(!lv.map)return m;const K={'.':'void','~':'rio','=':'ponte','R':'ruina'};
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=K[lv.map[y][x]];if(k)m[y][x]=k}
+ const isW=(x,y)=>m[y]?.[x]==='rio'||m[y]?.[x]==='ponte';
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=m[y][x];if(k==='rio'||k==='ponte'){const alongX=isW(x-1,y)||isW(x+1,y);m[y][x]=k+(alongX?'':'2')}}return m}
+const mapAt=(x,y)=>S.map&&S.map[y]&&S.map[y][x];
+const land=(x,y)=>x>=0&&y>=0&&x<N&&y<N&&mapAt(x,y)!=='void';
+function gate([s,i]){let x,y,o;if(s==='N'){x=i;y=0;while(y<N-1&&mapAt(x,y)==='void')y++;o=[0,-1]}else if(s==='S'){x=i;y=N-1;while(y>0&&mapAt(x,y)==='void')y--;o=[0,1]}else if(s==='W'){y=i;x=0;while(x<N-1&&mapAt(x,y)==='void')x++;o=[-1,0]}else{y=i;x=N-1;while(x>0&&mapAt(x,y)==='void')x--;o=[1,0]}return{x,y,o,s}}
 const gates=()=>S.lv.gates.map(gate);
-const pass=(x,y)=>{if(x<0||y<0||x>=N||y>=N)return false;const c=S.grid[y][x];return !c||c.t==='castelo'||!!T[c.t].pass};
+const pass=(x,y)=>{if(x<0||y<0||x>=N||y>=N)return false;const m=mapAt(x,y);if(m)return m==='ponte'||m==='ponte2';const c=S.grid[y][x];return !c||c.t==='castelo'||!!T[c.t].pass};
 function flow(noise,fly){
  const d=new Array(N*N).fill(Infinity),nx=new Array(N*N).fill(-1),done=new Array(N*N).fill(false);d[C*N+C]=0;
  for(;;){let u=-1,b=Infinity;for(let i=0;i<N*N;i++)if(!done[i]&&d[i]<b){b=d[i];u=i}if(u<0)break;done[u]=true;
@@ -498,7 +508,7 @@ const backToDeck=t=>S.deck.splice(Math.random()*(S.deck.length+1)|0,0,{num:t.num
 
 const cellsFor=(x,y,r)=>[[x,y],[x+DIRS[r][0],y+DIRS[r][1]]];
 function fits(grid,tile,x,y,r){
- const c2=cellsFor(x,y,r);for(const[a,b]of c2)if(a<0||b<0||a>=N||b>=N||grid[b][a])return false;
+ const c2=cellsFor(x,y,r);for(const[a,b]of c2)if(a<0||b<0||a>=N||b>=N||grid[b][a]||(grid===S.grid&&mapAt(a,b)))return false;
  return c2.some(([a,b],i)=>DIRS.some(([dx,dy])=>{const c=grid[b+dy]?.[a+dx];return c&&(c.t==='castelo'||c.t===tile.h[i].t)}));
 }
 function canPlace(tile,x,y,r){
@@ -548,10 +558,10 @@ function newGame(li,tut,mode){
  stopEAnim();
  TUT.on=!!tut;TUT.done={};TUT.count=0;
  const lv=LV[li];N=lv.size;C=(N-1)/2;G=N+2;size();
- S={li,lv,round:1,setup:lv.start,grid:emptyGrid(),eg:emptyGrid(),regs:[],eregs:[],mode:mode||'journey',hp:25,maxhp:25,bonusHP:0,ehist:[],extraPick:0,bossKilled:0,deck:shuffle(DECK.map(t=>({num:t.num,h:t.h}))),rr:RRN(lv),
+ S={map:null,li,lv,round:1,setup:lv.start,grid:emptyGrid(),eg:emptyGrid(),regs:[],eregs:[],mode:mode||'journey',hp:25,maxhp:25,bonusHP:0,ehist:[],extraPick:0,bossKilled:0,deck:shuffle(DECK.map(t=>({num:t.num,h:t.h}))),rr:RRN(lv),
   touch:S&&S.touch,phase:'draft',draft:[],mine:null,rot:0,enemies:[],proj:[],fx:[],queue:[],spawnT:0,speed:1,hover:null,focus:null,undo:null};
  if(TUT.on){const top=[19,4,1,22,7,11];S.deck=[...top.map(n=>S.deck.find(t=>t.num===n)),...S.deck.filter(t=>!top.includes(t.num))]}
- recompute();S.eregs=regions(S.eg);$('ov').hidden=true;nextDraft();
+ S.map=buildMap(lv);mapToast(lv);recompute();S.eregs=regions(S.eg);$('ov').hidden=true;nextDraft();
 }
 function nextDraft(){
  S.draft=S.deck.splice(0,3).sort((a,b)=>a.num-b.num);S.draft.forEach(t=>t.by=null);
@@ -684,7 +694,7 @@ function defeat(){SND.play('lose');S.phase='over';
   return overlay(`<h2>O castelo caiu</h2><p>Onda ${S.round} de ${S.lv.rounds}. Você perdeu um estandarte e pode tentar este nível de novo.</p><p class="note">Sem estandartes, você volta para o começo do capítulo.</p>${journeyView()}`)}
  const lost=['extra','steal','heal','chest'].some(k=>(inv()[k]||0)>(j.chInv[k]||0));j.lv=c.from;j.est=3;save.inv={...j.chInv};persist();
  overlay(`<h2>O castelo caiu</h2><p>Onda ${S.round} de ${S.lv.rounds}. Acabaram os estandartes: você volta para o começo do ${c.n} (nível ${c.from+1}) com 3 estandartes novos.${lost?' Os prêmios ganhos neste capítulo foram perdidos.':''}</p>${journeyView()}`)}
-const CH=[{n:'Capítulo 1 · A aldeia',from:0,to:1},{n:'Capítulo 2 · As fronteiras',from:2,to:5},{n:'Capítulo 3 · As terras largas',from:6,to:8}];
+const CH=[{n:'Capítulo 1 · A aldeia',from:0,to:1},{n:'Capítulo 2 · O rio',from:2,to:5},{n:'Capítulo 3 · As ruínas',from:6,to:8}];
 const chOf=l=>CH.findIndex(c=>l>=c.from&&l<=c.to);
 function J(){if(!save.j)save.j={lv:0,chInv:{extra:0,steal:0,heal:0}};if(save.j.est==null)save.j.est=3;return save.j}
 const flags=n=>'⚑'.repeat(Math.max(0,n))+'<span style="opacity:.25">'+'⚑'.repeat(Math.max(0,3-n))+'</span>';
@@ -1051,6 +1061,7 @@ startMenu();
 }
 </script>
 <script>(()=>{let shown=0;const chk=()=>{if(shown)return;if(innerWidth<560&&innerHeight>innerWidth){shown=1;const d=document.createElement('div');d.id='rotHint';d.className='papiro';d.textContent='🔄 Gire o celular: na horizontal o tabuleiro fica bem maior';document.body.appendChild(d);d.onclick=()=>d.remove();setTimeout(()=>d.remove(),5000)}};addEventListener('load',()=>setTimeout(chk,600))})()</script>
-<style>#rotHint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;padding:12px 16px!important;font-size:14px;width:min(320px,calc(100% - 48px));text-align:center}</style>
+<style>#rotHint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;padding:12px 16px!important;font-size:14px;width:min(320px,calc(100% - 48px));text-align:center}.maptoast{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:9;padding:14px 18px!important;font-size:14px;width:min(360px,calc(100% - 48px));text-align:center;display:grid;gap:4px;cursor:pointer}
+</style>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>
 </html>
