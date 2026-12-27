@@ -120,6 +120,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;
 #info .it{display:flex;gap:10px;align-items:flex-start;margin:4px 0 10px}#info .it img{width:56px;flex:none}
 #info .it b{display:block;font-size:15px}#info .it span{display:block;color:#4a361f}
 #info .it .v{font-weight:700;color:#2a1a0c;margin-top:2px}#info .it .r{color:#a3321f;font-size:12px}
+#info .eg{margin:6px 0 0;font-size:12px;color:#a3321f}#sumy{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:8;width:min(320px,calc(100% - 40px));padding:14px 16px 10px;font-size:13px;cursor:pointer}#sumy[hidden]{display:none}#sumy b{font-size:16px;display:block;text-align:center}#sumy .sr{text-align:center;margin:4px 0 8px}#sumy .bad{color:#a3321f;font-weight:700}#sumy .bar{display:grid;grid-template-columns:78px 1fr 34px;align-items:center;gap:6px;margin:3px 0}#sumy .bar i{height:8px;border-radius:4px;background:linear-gradient(90deg,#7a4a1c,#c98a3a)}#sumy .bar em{font-style:normal;font-size:11px;color:#6e5537;text-align:right}
 #info .note{margin:0;font-size:12px;color:#6e5537}
 </style><div id="tip" class="papiro" hidden><p id="tipT"></p><span id="tipB"></span></div>
 <aside id="left">
@@ -340,12 +341,13 @@ function isoBoard(g){const gs=S.ev?[]:gates().map(p=>(p.y+1+p.o[1])*G+(p.x+1+p.o
   if(!inb){if(gs.includes(q)){const[px,py]=P((x+.5)*cs,(y+.5)*cs),a=.28+.14*Math.sin(performance.now()/350+q),rg=g.createRadialGradient(px,py-IK.W*.12,0,px,py-IK.W*.12,IK.W*.55);rg.addColorStop(0,`rgba(255,70,40,${a})`);rg.addColorStop(1,'rgba(255,70,40,0)');g.fillStyle=rg;g.fillRect(px-IK.W*.6,py-IK.W*.7,IK.W*1.2,IK.W*1.2);drawTile(g,'portao',x,y)}else drawTile(g,'grama',x,y,.25);continue}
   const c=(S.ev?S.eg:S.grid)[y-1][x-1],h=pv&&pv.get(q);
   if(h&&!c){drawTile(g,'grama',x,y);continue}
-  const dd=c&&dropDy(q);if(dd){drawTile(g,'grama',x,y);drawTile(g,c.t,x,y,dd.al,dd.dy)}else drawTile(g,c?c.t:'grama',x,y);if(c&&c.cr&&!(dd&&dd.dy<-2))isoCrowns(g,c.cr,x,y)}}
+  const dd=c&&dropDy(q);if(dd){drawTile(g,'grama',x,y);drawTile(g,c.t,x,y,dd.al,dd.dy)}else drawTile(g,c?c.t:'grama',x,y);if(c&&c.fl>0&&S.phase==='wave')tileFlash(g,x,y,c.fl/.22);if(c&&c.cr&&!(dd&&dd.dy<-2))isoCrowns(g,c.cr,x,y)}}
+function tileFlash(g,x,y,k){const[cx,cy]=P((x+.5)*cs,(y+.5)*cs),W=IK.W;g.save();g.globalCompositeOperation='lighter';const r=g.createRadialGradient(cx,cy,0,cx,cy,W*.5);r.addColorStop(0,`rgba(255,230,150,${.45*k})`);r.addColorStop(1,'rgba(255,230,150,0)');g.fillStyle=r;g.beginPath();g.ellipse(cx,cy,W*.5,W*.26,0,0,7);g.fill();g.restore()}
 function isoCrowns(g,n,x,y){const[cx,cy]=P((x+.5)*cs,(y+.5)*cs),s=cs*1.3,tw=(n-1)*s*.2+s*.17;crowns(g,n,cx-tw/2-s*.08,cy-IK.W*.2,s)}
 function isoOutlines(g){const grid=S.grid,s=cs;g.strokeStyle='rgba(20,15,10,.5)';g.lineWidth=Math.max(1.5,s*.04);g.lineCap='square';
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=grid[y][x];if(!c||!T[c.t])continue;const px=s+x*s,py=s+y*s,diff=(u,v)=>{const n=grid[v]?.[u];return !n||n.t!==c.t};
   g.beginPath();if(diff(x,y-1)){g.moveTo(px,py);g.lineTo(px+s,py)}if(diff(x,y+1)){g.moveTo(px,py+s);g.lineTo(px+s,py+s)}if(diff(x-1,y)){g.moveTo(px,py);g.lineTo(px,py+s)}if(diff(x+1,y)){g.moveTo(px+s,py);g.lineTo(px+s,py+s)}g.stroke()}}
-function eInfo(r){const all=eStats(S.eregs),wo=eStats(S.eregs.filter(x=>x!==r)),fa=waveSpec(wo),fb=waveSpec(all),ea=expected(fa),eb=expected(fb),ty=ETER[r.t],out=[];
+function eInfo(r){const g=clone(S.eg);for(const[x,y]of r.cells)g[y][x]=null;const all=eStats(S.eregs),wo=eStats(regions(g)),fa=waveSpec(wo),fb=waveSpec(all),ea=expected(fa),eb=expected(fb),ty=ETER[r.t],out=[];
  if(ty){const d=eb[ty]-(ea[ty]||0);if(d>=.05)out.push(`+${fmt(d)} ${EN[ty].n.toLowerCase()} por onda`)}
  const dc=fb.cnt-fa.cnt;if(dc>0)out.push(`+${dc} inimigo${dc>1?'s':''} por onda`);
  const dh=Math.round((fb.hpMult/fa.hpMult-1)*100);if(dh>0)out.push(`+${dh}% de vida em todos`);
@@ -489,14 +491,15 @@ function predictEnemy(mine){return S.draft.filter(t=>!t.by&&t!==mine).sort((a,b)
 function eStats(regs){const p={};let cr=0;for(const r of regs){p[r.t]=(p[r.t]||0)+r.size*r.mult*(r.t==='sombria'?1.4:.5);cr+=r.cr}
  const tot=Object.values(p).reduce((a,b)=>a+b,0);
  return{p,tot,cr,hp:.04*tot+.04*(p.lago||0)+.06*(p.sombria||0),elite:Math.min(.6,.07*cr*BAL.el),smart:Math.min(1,.1*cr),extra:Math.round(tot*.15)}}
-function enemyGain(tile){
+function enemyGain(tile){const a=enemyGainAll(tile);return a[0]||'quase nada'}
+function enemyGainAll(tile){
  const fa=waveSpec(),fb=waveSpec(statsWith(tile)),ea=expected(fa),eb=expected(fb),out=[];
- if(tile.h.some(h=>h.t==='sombria'))out.push('PERIGO: espectros');
- const dc=fb.cnt-fa.cnt;if(dc>0)out.push(`+${dc}/onda`);
- let bt=null,bv=0;for(const k in eb){const d=eb[k]-(ea[k]||0);if(d>bv){bv=d;bt=k}}if(bt&&bv>=.3)out.push(`+${fmt(bv)} ${EN[bt].n.toLowerCase()}`);
+ if(tile.h.some(h=>h.t==='sombria'))out.push('PERIGO: +espectros');
+ let bt=null,bv=0;for(const k in eb){const d=eb[k]-(ea[k]||0);if(d>bv){bv=d;bt=k}}if(bt&&bv>=.3&&!(bt==='espectro'&&out.length))out.push(`+${fmt(bv)} ${EN[bt].n.toLowerCase()}`);
+ const dc=fb.cnt-fa.cnt;if(dc>0)out.push(`+${dc} inimigo${dc>1?'s':''}/onda`);
  const dh=Math.round((fb.hpMult/fa.hpMult-1)*100);if(dh>0)out.push(`+${dh}% vida`);
  const de=Math.round((fb.st.elite-fa.st.elite)*100);if(de>0)out.push(`+${de}% elite`);
- return out.join(' · ')||'quase nada'}
+ return out}
 
 
 /* ---------- turnos ---------- */
@@ -519,7 +522,7 @@ function reroll(){SND.play('coin');if(S.phase!=='draft'||S.mine||!(S.rr>0)||S.de
  old.forEach(t=>S.deck.splice(Math.random()*(S.deck.length+1)|0,0,{num:t.num,h:t.h}));S.hover=null;RR.t=0;ui()}
 function selectCard(i){const t=S.draft[i];if(S.phase!=='draft'||t.by)return;S.mine=S.mine===t?null:t;S.canAny=S.mine?anyPlace(S.mine):true;if(S.mine)tutEv('select');ui()}
 function rotate(){if(S&&S.phase==='draft'&&S.mine){S.rot=(S.rot+1)%4;showPreview();draw()}}
-function snap(){return{ehist:S.ehist.map(p=>p.map(c=>c.slice())),grid:clone(S.grid),eg:clone(S.eg),deck:S.deck.slice(),draft:S.draft.map(t=>({num:t.num,h:t.h})),hp:S.hp,maxhp:S.maxhp,setup:S.setup,mine:S.mine.num,rot:S.rot}}
+function snap(){return{ehist:S.ehist.map(p=>p.map(c=>c.slice())),grid:clone(S.grid),eg:clone(S.eg),deck:S.deck.slice(),draft:S.draft.map(t=>({num:t.num,h:t.h})),hp:S.hp,maxhp:S.maxhp,setup:S.setup,mine:S.mine.num,rot:S.rot,extraPick:S.extraPick}}
 function placeAt(x,y){
  if(S.phase!=='draft'||!S.mine||!canPlace(S.mine,x,y,S.rot))return false;
  S.undo=snap();cellsFor(x,y,S.rot).forEach(([a,b],i)=>S.grid[b][a]={t:S.mine.h[i].t,cr:S.mine.h[i].cr});DROP.push({cells:cellsFor(x,y,S.rot).map(([a,b])=>(b+1)*G+a+1),t:0});SND.play('thud',.24);
@@ -537,7 +540,7 @@ function finishPick(){
 }
 function undo(){
  const u=S.undo;if(!u||(S.phase!=='ready'&&S.phase!=='draft'))return;stopEAnim();
- Object.assign(S,{ehist:u.ehist,grid:u.grid,eg:u.eg,deck:u.deck,draft:u.draft.map(t=>({...t,by:null})),hp:u.hp,maxhp:u.maxhp,setup:u.setup,rot:u.rot,phase:'draft',undo:null,hover:null,last:null});
+ Object.assign(S,{ehist:u.ehist,grid:u.grid,eg:u.eg,deck:u.deck,draft:u.draft.map(t=>({...t,by:null})),hp:u.hp,maxhp:u.maxhp,setup:u.setup,rot:u.rot,extraPick:u.extraPick||0,phase:'draft',undo:null,hover:null,last:null});
  S.regs=regions(S.grid);S.eregs=regions(S.eg);S.mine=S.draft.find(t=>t.num===u.mine)||null;S.canAny=S.mine?anyPlace(S.mine):true;ui();
 }
 function toReady(){S.phase='ready';S.hover=null;buildWave();ui()}
@@ -553,15 +556,21 @@ function buildWave(){
  S.hpMult=f.hpMult;
  S.eliteP=st.elite;S.smart=st.smart;
  S.queue=Array.from({length:cnt},()=>({type:pick(w),elite:Math.random()<S.eliteP}));
- if(r===S.lv.rounds)S.queue.push({type:'chefe',elite:false});
+ if(r===S.lv.rounds&&S.mode!=='tutorial')S.queue.push({type:'chefe',elite:false});
 }
 function dangerMap(){const d=new Array(N*N).fill(0);
  for(const r of S.regs){const a=T[r.t].atk;if(!a)continue;const dps=a.d*r.mult*a.rate;
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const k=r.cells.filter(([u,v])=>Math.hypot(u-x,v-y)<=a.r).length;d[y*N+x]+=k*dps}}
  const m=Math.max(1,...d);return d.map(v=>v/m*3)}
 const CAS=()=>window.CAS??{r:1.8,d:5,rate:1},GSP=()=>window.GSP??.8,HPF=()=>window.HPF??1.35;
-const hit=(e,d)=>{e.hp-=Math.max(d*.3,d-e.armor*BAL.arm)};
-function startWave(){if(S.phase!=='ready')return;S.speed=1;S.undo=null;S.last=null;S.danger=dangerMap();S.phase='wave';S.spawnT=0;S.gi=0;SND.play(bossRound()?'bosshorn':'horn');S.enemies=[];S.proj=[];S.focus=null;tutEv('wave');ui()}
+const hit=(e,d,src)=>{const v=Math.max(d*.3,d-e.armor*BAL.arm);e.hp-=v;const W=S.ws;if(W&&src){W.dmg[src]=(W.dmg[src]||0)+v;if(S.fx.length<140)S.fx.push({k:'dn',v,x:e.x,y:e.y,c:src,t:.7,o:((S.fx.length*37)%9-4)/14})}};
+function autoSpeed(){const pv=S.auto;S.auto=(!S.queue.length&&S.enemies.length&&S.enemies.length<=3&&S.enemies.every(e=>!e.elite&&e.type!=='chefe')&&waveSafe())?2:1;if(pv!==S.auto)ui()}
+const SRCN={campo:'Lanceiros',floresta:'Arqueiros',pasto:'Cavalaria',sombria:'Veneno',castelo:'Castelo'};
+function showSummary(){const W=S.ws;if(!W)return;let p=$('sumy');if(!p){p=document.createElement('div');p.id='sumy';p.className='papiro';document.body.appendChild(p);p.onclick=()=>p.hidden=true}
+ const k=Object.values(W.kill).reduce((a,b)=>a+b,0),l=Object.values(W.leak).reduce((a,b)=>a+b,0),d=Object.entries(W.dmg).sort((a,b)=>b[1]-a[1]),tot=d.reduce((a,b)=>a+b[1],0)||1;
+ p.innerHTML=`<b>Onda ${S.round} vencida!</b><div class="sr">⚔ ${k} abatido${k===1?'':'s'}${l?` · <span class="bad">${l} passou${l>1?'ram':''} (−${W.lost}♥)</span>`:' · ninguém passou'}</div>`+d.slice(0,4).map(([s,v])=>`<div class="bar"><span>${SRCN[s]||s}</span><i style="width:${Math.round(v/tot*100)}%"></i><em>${Math.round(v/tot*100)}%</em></div>`).join('');
+ p.hidden=false;clearTimeout(p._t);p._t=setTimeout(()=>p.hidden=true,4500)}
+function startWave(){if(S.phase!=='ready')return;S.speed=1;S.auto=1;S.ws={dmg:{},kill:{},leak:{},lost:0};S.undo=null;S.last=null;S.danger=dangerMap();S.phase='wave';S.spawnT=0;S.gi=0;SND.play(bossRound()?'bosshorn':'horn');S.enemies=[];S.proj=[];S.focus=null;tutEv('wave');ui()}
 const bossGateIdx=()=>{const n=S.lv.gates.length;return (S.li*7+3)%n};
 const bossRound=()=>S&&S.mode!=='tutorial'&&S.round===S.lv.rounds;
 function pickGate(sp,type){const gs=gates();const key=p=>gs.findIndex(g=>g.x===p.x&&g.y===p.y);
@@ -574,7 +583,7 @@ function spawn(q){
  const p=E.fly?rnd(sp):pickGate(sp,type),path=trace(f,p),hp=E.hp*S.hpMult*(q.elite?2.2:1)*HPF();
  S.enemies.push({type,elite:q.elite,armor:E.armor+(q.elite?2:0),dmg:E.dmg+(q.elite?1:0),hp,max:hp,path,i:1,x:path[0].x,y:path[0].y,prog:0});
 }
-function waveWon(){tutEv('won');S.phase='between';S.fx=[];S.proj=[];ui();setTimeout(()=>{S.round++;if(S.round>S.lv.rounds)return victory();nextDraft()},600)}
+function waveWon(){tutEv('won');S.phase='between';S.fx=[];S.proj=[];S.auto=1;showSummary();ui();const g0=S;setTimeout(()=>{if(S!==g0||S.phase!=='between')return;S.round++;if(S.round>S.lv.rounds)return victory();nextDraft()},600)}
 function victory(){S.phase='over';SND.play('win');
  if(S.mode==='tutorial'){save.tut=1;persist();return overlay(`<h2>Tutorial concluído!</h2><p>Agora começa a jornada de verdade: 9 níveis em 3 capítulos. Os prêmios dos chefes ficam com você ao longo da jornada.</p>${journeyView()}`)}
  const fim=()=>{const j=J(),next=S.li+1;let extra='';
@@ -616,8 +625,8 @@ function playJourney(){const j=J();if(j.done)return newJourney();j.lvInv={...inv
 function newJourney(){save.j={lv:0,est:3,chInv:{extra:0,steal:0,heal:0}};save.inv={extra:0,steal:0,heal:0};persist();playJourney()}
 function startMenu(){const j=J(),first=!save.tut;
  overlay(`<div class="menu"><h2 class="logo">Reinos e Ondas</h2><p class="tag">Monte seu reino. Defenda o castelo.</p>
- ${first?'<button class="go big" id="bTut">▶ Começar</button><button data-go>Pular tutorial e jogar</button>':`<p class="lvl">${j.done?'Jornada completa!':`Nível ${j.lv+1} · ${LV[j.lv].n}`} <span class="flags">${flags(j.est)}</span></p><button class="go big" data-go>▶ ${j.done?'Nova jornada':'Jogar'}</button><button id="bFases">Fases</button><button id="bTut">Tutorial</button>`}</div>`);
- const f=$('bFases');if(f)f.onclick=()=>$('bLv').click()}
+ ${first?'<button class="go big" id="bTut">▶ Começar</button><button id="bSkip">Pular tutorial e jogar</button>':`<p class="lvl">${j.done?'Jornada completa!':`Nível ${j.lv+1} · ${LV[j.lv].n}`} <span class="flags">${flags(j.est)}</span></p><button class="go big" data-go>▶ ${j.done?'Nova jornada':'Jogar'}</button><button id="bFases">Fases</button><button id="bTut">Tutorial</button>`}</div>`);
+ const f=$('bFases');if(f)f.onclick=()=>$('bLv').click();const sk=$('bSkip');if(sk)sk.onclick=()=>{save.tut=1;persist();playJourney()}}
 function journeyView(){const j=J(),v=inv();
  const cur=j.done?-1:chOf(j.lv);const ch=CH.map((c,ci)=>ci!==cur?`<div class="lvrow ${j.done||ci<cur?'ok':'lock'}"><span><b>${c.n}</b><small>níveis ${c.from+1} a ${c.to+1}</small></span><em>${j.done||ci<cur?'concluído':'bloqueado'}</em></div>`:`<div class="chap"><b>${c.n}</b>${LV.slice(c.from,c.to+1).map((l,k)=>{const i=c.from+k,st=j.done||i<j.lv?'ok':i===j.lv?'cur':'lock';
   return `<div class="lvrow ${st}"><span>${i+1}. ${l.n}<small>${l.size}×${l.size} · ${l.rounds} ondas · ${l.gates.length} ${l.gates.length>1?'portões':'portão'}</small></span><em>${st==='ok'?'vencido':st==='cur'?'próximo':''}</em></div>`}).join('')}</div>`).join('');
@@ -630,10 +639,11 @@ function step(dt){
  if(S.queue.length){S.spawnT-=dt;if(S.spawnT<=0){spawn(S.queue.shift());S.spawnT=.85}}
  for(const e of S.enemies){
   const c=S.grid[Math.floor(e.y)]?.[Math.floor(e.x)];let f=1;
-  if(c&&c.t==='sombria'&&e.type!=='espectro'){e.hp-=T.sombria.dot*c.reg.mult*dt;e.burn=.2}
+  if(c&&c.t==='sombria'&&e.type!=='espectro'){const v=T.sombria.dot*c.reg.mult*dt;e.hp-=v;e.burn=.2;e.pd=(e.pd||0)+v}
   if(e.type!=='espectro'){let pm=0;const ex=Math.floor(e.x),ey=Math.floor(e.y);for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const n=S.grid[ey+dy]?.[ex+dx];if(n&&n.t==='sombria'&&Math.hypot(e.x-(ex+dx+.5),e.y-(ey+dy+.5))<=T.sombria.pr+.5)pm=Math.max(pm,n.reg.mult)}
    if(pm){e.pois=Math.max(e.pt>0?e.pois:0,T.sombria.poison*pm);e.pt=T.sombria.ptime}}
-  if(e.pt>0){e.pt-=dt;e.hp-=e.pois*dt;if(e.pt<=0)e.pois=0}
+  if(e.pt>0){e.pt-=dt;e.hp-=e.pois*dt;e.pd=(e.pd||0)+e.pois*dt;if(e.pt<=0)e.pois=0}
+  if(e.pd>=3){if(S.ws)S.ws.dmg.sombria=(S.ws.dmg.sombria||0)+e.pd;if(S.fx.length<140)S.fx.push({k:'dn',v:e.pd,x:e.x,y:e.y,c:'sombria',t:.7,o:0});e.pd=0}
   if(c&&c.t==='deserto'&&e.type!=='nomade'){e.sf=Math.min(e.st>0?e.sf:1,slowF(c.reg.mult));e.st=T.deserto.stime}
   if(e.st>0){e.st-=dt;f=e.sf}
   e.burn=Math.max(0,(e.burn||0)-dt);
@@ -641,22 +651,23 @@ function step(dt){
   while(mv>0&&e.i<e.path.length){const w=e.path[e.i],dx=w.x-e.x,dy=w.y-e.y,d=Math.hypot(dx,dy);
    if(d<=mv){e.x=w.x;e.y=w.y;e.i++;mv-=d}else{e.x+=dx/d*mv;e.y+=dy/d*mv;mv=0}}
   const w=e.path[Math.min(e.i,e.path.length-1)];e.prog=e.i-Math.hypot(w.x-e.x,w.y-e.y);
-  if(e.i>=e.path.length){e.hp=-1e9;e.reached=1;S.hp-=e.dmg;S.fx.push({k:'hit',t:.4});S.fx.push({k:'bump',type:e.type,elite:e.elite,x:e.x,y:e.y,t:.6});SND.play(e.type==='chefe'||e.type==='ogro'?'boom':'thump')}
+  if(e.i>=e.path.length){e.hp=-1e9;e.reached=1;S.hp-=e.dmg;if(S.ws){S.ws.leak[e.type]=(S.ws.leak[e.type]||0)+1;S.ws.lost+=e.dmg}S.fx.push({k:'hit',t:.4});S.fx.push({k:'bump',type:e.type,elite:e.elite,x:e.x,y:e.y,t:.6});SND.play(e.type==='chefe'||e.type==='ogro'?'boom':'thump')}
  }
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const c=S.grid[y][x];if(!c||!T[c.t]?.atk)continue;
-  const a=T[c.t].atk;c.cd=(c.cd||Math.random()/a.rate)-dt;if(c.cd>0)continue;
+  const a=T[c.t].atk;c.cd=(c.cd||Math.random()/a.rate)-dt;if(c.fl>0)c.fl-=dt;if(c.cd>0)continue;
   let best=null;for(const e of S.enemies){if(e.hp<=0)continue;if(Math.hypot(e.x-x-.5,e.y-y-.5)<=a.r&&(!best||e.prog>best.prog))best=e}
-  if(!best){c.cd=.05;continue}c.cd=1/a.rate;const dmg=a.d*c.reg.mult;
-  if(a.proj){S.proj.push({x:x+.5,y:y+.5,e:best,dmg});SND.play('arrow')}
-  else if(a.cleave){const tg=S.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x-.5,e.y-y-.5)<=a.r).sort((p,q)=>q.prog-p.prog).slice(0,a.cleave);for(const e of tg){hit(e,dmg);S.fx.push({k:'slash',x:e.x,y:e.y,fx:x+.5,fy:y+.5,t:.22})}SND.play('slash')}
-  else{hit(best,dmg);S.fx.push({k:c.t==='campo'?'spear':'slash',x:best.x,y:best.y,fx:x+.5,fy:y+.5,t:.22});SND.play(c.t==='campo'?'spear':'slash')}
+  if(!best){c.cd=.05;continue}c.cd=1/a.rate;c.fl=.22;const dmg=a.d*c.reg.mult;
+  if(a.proj){S.proj.push({x:x+.5,y:y+.5,e:best,dmg,src:c.t});SND.play('arrow')}
+  else if(a.cleave){const tg=S.enemies.filter(e=>e.hp>0&&Math.hypot(e.x-x-.5,e.y-y-.5)<=a.r).sort((p,q)=>q.prog-p.prog).slice(0,a.cleave);for(const e of tg){hit(e,dmg,'pasto');S.fx.push({k:'slash',x:e.x,y:e.y,fx:x+.5,fy:y+.5,t:.22})}SND.play('slash')}
+  else{hit(best,dmg,c.t);S.fx.push({k:c.t==='campo'?'spear':'slash',x:best.x,y:best.y,fx:x+.5,fy:y+.5,t:.22});SND.play(c.t==='campo'?'spear':'slash')}
  }
  {const K=CAS();if(K.d>0){S.ccd=(S.ccd||0)-dt;if(S.ccd<=0){let best=null;for(const e of S.enemies){if(e.hp<=0)continue;if(Math.hypot(e.x-C-.5,e.y-C-.5)<=K.r&&(!best||e.prog>best.prog))best=e}
   if(best){S.ccd=1/K.rate;S.proj.push({x:C+.5,y:C+.3,e:best,dmg:K.d,cas:1});SND.play('arrow')}else S.ccd=.05}}}
  for(const p of S.proj){const dx=p.e.x-p.x,dy=p.e.y-p.y,d=Math.hypot(dx,dy),mv=7*dt;p.ang=Math.atan2(dy,dx);
-  if(p.e.hp<=0){p.done=1;continue}if(d<=mv){hit(p.e,p.dmg);p.done=1}else{p.x+=dx/d*mv;p.y+=dy/d*mv}}
+  if(p.e.hp<=0){p.done=1;continue}if(d<=mv){hit(p.e,p.dmg,p.cas?'castelo':p.src);p.done=1}else{p.x+=dx/d*mv;p.y+=dy/d*mv}}
  S.proj=S.proj.filter(p=>!p.done);
  for(const e of S.enemies)if(e.hp<=0&&e.type==='chefe'&&!e.reached&&!S.bossKilled){S.bossKilled=1;S.fx.push({k:'float',txt:'Chefe derrotado!',x:e.x,y:e.y,t:1.6})}
+ for(const e of S.enemies)if(e.hp<=0&&!e.reached){if(S.ws)S.ws.kill[e.type]=(S.ws.kill[e.type]||0)+1;if(e.elite||e.type==='chefe'||e.type==='ogro')S.fx.push({k:'pop',x:e.x,y:e.y,big:e.type==='chefe'?1.8:e.elite?1.2:1,t:.55})}
  if(S.enemies.some(e=>e.hp<=0&&!e.reached))SND.play('die');
  S.enemies=S.enemies.filter(e=>e.hp>0);
  S.fx.forEach(f=>f.t-=dt);S.fx=S.fx.filter(f=>f.t>0);
@@ -783,7 +794,11 @@ function draw(){
   if(f.k==='bump'){flatT(g);drawBump(g,f);isoT(g);continue}
   if(f.k==='slash'||f.k==='spear'){flatT(g);atkFx(g,f,k);isoT(g)}
   else if(f.k==='hit'){g.fillStyle=`rgba(200,40,30,${f.t})`;g.fillRect((C+1)*cs,(C+1)*cs,cs,cs)}
-  else if(f.k==='float'){flatT(g);const a=Math.min(1,f.t/.5),[X,Y0]=P((f.x+1)*cs,(f.y+1)*cs),Y=Y0-IK.W*.3-(1.6-f.t)*cs*.5;g.font=`700 ${cs*.32}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  else if(f.k==='dn'){flatT(g);const a=Math.min(1,f.t/.35),[X,Y0]=P((f.x+f.o)*cs,f.y*cs),Y=Y0-IK.W*.28-(.7-f.t)*cs*.9,col={campo:'#ffd36b',floresta:'#bff58a',pasto:'#ffffff',sombria:'#e0a4ff',castelo:'#9fd8ff'}[f.c]||'#fff';
+    g.font=`800 ${Math.max(11,cs*.24)}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle=`rgba(0,0,0,${a*.75})`;const t=String(Math.round(f.v));g.strokeText(t,X,Y);g.globalAlpha=a;g.fillStyle=col;g.fillText(t,X,Y);g.globalAlpha=1}
+   else if(f.k==='pop'){flatT(g);const k=1-f.t/.55,[X,Y0]=P(f.x*cs,f.y*cs),Y=Y0-IK.W*.12,R=IK.W*(.15+.35*k)*f.big;g.save();g.globalAlpha=1-k;g.strokeStyle='#ffe27a';g.lineWidth=Math.max(2,IK.W*.04*(1-k));g.beginPath();g.ellipse(X,Y,R,R*.55,0,0,7);g.stroke();
+    for(let i=0;i<10;i++){const an=i/10*6.283;g.fillStyle=i%2?'#ffb347':'#fff3b0';g.beginPath();g.arc(X+Math.cos(an)*R*1.1,Y+Math.sin(an)*R*.6-k*IK.W*.1,IK.W*.025*(1-k)*f.big+1,0,7);g.fill()}g.restore()}
+   else if(f.k==='float'){flatT(g);const a=Math.min(1,f.t/.5),[X,Y0]=P((f.x+1)*cs,(f.y+1)*cs),Y=Y0-IK.W*.3-(1.6-f.t)*cs*.5;g.font=`700 ${cs*.32}px Inter,sans-serif`;g.textAlign='center';g.textBaseline='middle';
    g.lineWidth=4;g.strokeStyle=`rgba(0,0,0,${a*.7})`;g.strokeText(f.txt,X,Y);g.fillStyle=`rgba(255,230,120,${a})`;g.fillText(f.txt,X,Y);isoT(g)}}
  flatT(g);
 }
@@ -814,7 +829,7 @@ function card(t,i,label,cls,click){const b=document.createElement(click?'button'
  if(click)b.onclick=()=>selectCard(i);$('cards').appendChild(b)}
 function showInfo(t,anchor){let p=$('info');if(!p){p=document.createElement('div');p.id='info';p.className='papiro';document.body.appendChild(p);document.addEventListener('pointerdown',e=>{const q=$('info');if(q&&!q.hidden&&!q.contains(e.target)&&!e.target.classList.contains('ib'))q.hidden=true},true)}
  p.innerHTML='<button class="x" aria-label="Fechar">×</button>'+t.h.map(h=>{const k=h.t,e=ETER[k];return `<div class="it"><img src="assets/${k}.webp" alt=""><div><b>${T[k].n}${h.cr?' '+'♛'.repeat(h.cr):''} → ${GUIA[k][0]}</b><span>${GUIA[k][1]}</span><span class="r">${e?'Se o inimigo pegar: +'+EN[e].n.toLowerCase():'O inimigo não ganha nada'}</span></div></div>`}).join('')+'';
- p.querySelector('.x').onclick=()=>p.hidden=true;p.hidden=false;
+ try{const eg=enemyGainAll(t);if(eg.length)p.insertAdjacentHTML('beforeend',`<p class="eg">Se o inimigo ficar com esta peça: <b>${eg.join(' · ')}</b></p>`)}catch(e){}p.querySelector('.x').onclick=()=>p.hidden=true;p.hidden=false;
  const r=anchor.getBoundingClientRect(),w=Math.min(380,innerWidth-40);p.style.width=w+'px';p.style.left=Math.max(20,Math.min(innerWidth-w-20,r.left+r.width/2-w/2))+'px';
  const ph=p.offsetHeight;p.style.top=Math.max(8,(r.top-ph-18>8?r.top-ph-18:Math.min(innerHeight-ph-8,r.bottom+18)))+'px'}
 const TUT={on:false,done:{},count:0};
@@ -846,7 +861,7 @@ function ui(){
  const tag=t=>t.by==='p'?'Sua':t.by==='e'?'Inimigo':t.by==='x'?'Volta ao monte':'Peça '+t.num;
  $('next').innerHTML='';
  if(S.phase==='draft'){const et=S.mine?predictEnemy(S.mine):null,{f,rows}=forecast(et?statsWith(et):undefined);
-  $('next').innerHTML=`<b>Próxima onda (${f.r}ª)${et?', se você pegar a selecionada e o inimigo levar a que ele quer':', antes da escolha do inimigo'}: ~${f.cnt} inimigos${f.boss?' + o chefe':''}</b>`+rows.map(([k,v])=>`<span><i style="background:${EN[k].c}"></i>${Math.round(v)} ${EN[k].n.toLowerCase()}${EN[k].fly?' (voam por cima dos muros)':''}</span>`).join('')+`<span>vida ×${fmt(f.hpMult)}${f.st.elite?` · ${Math.round(f.st.elite*100)}% elites`:''}</span><div class="note" style="margin:2px 0 0">${et?'Tudo o que o inimigo pega fica com ele até o fim da partida.':'Selecione uma peça para ver qual das outras o inimigo vai levar. O texto vermelho mostra o que cada peça daria a ele, para esta e as próximas ondas.'}</div>`;}
+  $('next').innerHTML=`<b>Próxima onda (${f.r}ª)${et?', se você pegar a selecionada e o inimigo levar a que ele quer':', antes da escolha do inimigo'}: ~${f.cnt} inimigos${f.boss?' + o chefe':''}</b>`+rows.map(([k,v])=>`<span><i style="background:${EN[k].c}"></i>${Math.round(v)} ${EN[k].n.toLowerCase()}${EN[k].fly?' (voam por cima dos muros)':''}</span>`).join('')+`<span>vida ×${fmt(f.hpMult*HPF())}${f.st.elite?` · ${Math.round(f.st.elite*100)}% elites`:''}</span><div class="note" style="margin:2px 0 0">${et?'Tudo o que o inimigo pega fica com ele até o fim da partida.':'Selecione uma peça para ver qual das outras o inimigo vai levar. O texto vermelho mostra o que cada peça daria a ele, para esta e as próximas ondas.'}</div>`;}
  if(S.phase==='draft'){
   const pre=S.setup>0?`Fundação: mais ${S.setup} peça${S.setup>1?'s':''} depois desta antes da 1ª onda. `:'';
   const pe=S.mine?predictEnemy(S.mine):null;S.draft.forEach((t,i)=>card(t,i,S.mine===t?'Selecionada':pe===t?'O inimigo vai levar':S.mine?'Volta ao monte':tag(t),S.mine===t?'sel':pe===t?'warn':'',true));
@@ -864,10 +879,10 @@ function ui(){
   (S.last||[]).forEach((t,i)=>card(t,i,tag(t),t.by==='e'?'e':t.by==='x'?'x':'',false));
   const cnt={},el={};S.queue.forEach(q=>{cnt[q.type]=(cnt[q.type]||0)+1;if(q.elite)el[q.type]=(el[q.type]||0)+1});
   msg.textContent=`Onda ${S.round}: ${S.queue.length} inimigos${cnt.chefe?' e o chefe!':''}`;
-  sub.textContent=Object.entries(cnt).map(([k,v])=>k==='chefe'?'Senhor da guerra (armadura 5)':`${v} ${EN[k].n.toLowerCase()}${el[k]?` (${el[k]} de elite)`:''}`).join(', ')+`. Vida ×${fmt(S.hpMult)}${S.smart?` · ${Math.round(S.smart*100)}% mais espertos: desviam das suas tropas`:''}. Elites têm anel dourado, o dobro de vida e mais armadura. A linha tracejada é o caminho mais curto; cada inimigo pode escolher outro.`;
+  sub.textContent=Object.entries(cnt).map(([k,v])=>k==='chefe'?'Senhor da guerra (armadura 5)':`${v} ${EN[k].n.toLowerCase()}${el[k]?` (${el[k]} de elite)`:''}`).join(', ')+`. Vida ×${fmt(S.hpMult)}${S.smart?` · ${Math.round(S.smart*100)}% mais espertos: desviam das suas tropas`:''}. Elites têm coroa, 2,2× a vida e mais armadura. A linha tracejada é o caminho mais curto; cada inimigo pode escolher outro.`;
   addBtn('Defender!',startWave,'go');if(S.undo)addBtn('Desfazer',undo);
  }else if(S.phase==='wave'){msg.textContent=`Onda ${S.round} em andamento`;sub.textContent=`${S.enemies.length+S.queue.length} inimigos restantes`;
-  const safe=waveSafe();const sb=addBtn(safe?`Acelerar ${S.speed}×`:'Acelerar (só com a onda ganha)',()=>{if(!waveSafe())return;S.speed=S.speed===1?2:S.speed===2?4:1;ui()});sb.disabled=!safe;sb.id='bSpd'}
+  const safe=waveSafe();const sb=addBtn(S.auto>1&&S.speed===1?'Acelerando o fim da onda':safe?`Acelerar ${S.speed}×`:'Acelerar (só com a onda garantida)',()=>{if(!waveSafe())return;S.speed=S.speed===1?2:S.speed===2?4:1;ui()});sb.disabled=!safe;sb.id='bSpd'}
  else if(S.phase==='between'){msg.textContent='Onda vencida!';sub.textContent=''}
  if(bossRound()&&!S.bossKilled&&S.phase!=='wave'&&!S.ev)$('msg').textContent='♛ Onda do chefe: ele vem pelo portão marcado';$('sub').hidden=S.phase!=='wave';$('bEv').textContent=S.ev?'Voltar ao meu reino':'Reino inimigo';$('bEv').classList.toggle('go',!!S.ev);if(S.ev)evText();{const v=inv(),bx=$('bonus');bx.innerHTML='';if(S.mode==='journey'&&(S.phase==='draft'||S.phase==='ready')&&(v.extra||v.steal||v.heal||v.chest)){
   const h=document.createElement('small');h.textContent='Prêmios';h.style.cssText='font-weight:600;color:var(--mut)';bx.appendChild(h);
@@ -932,7 +947,7 @@ for(const id of['enbox','defbox','legbox'])$(id).addEventListener('toggle',()=>{
 
 let last=performance.now();
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(S&&S.phase==='wave'){for(let i=0;i<S.speed;i++){step(dt);if(S.phase!=='wave')break}
+ const paused=!$('ov').hidden;if(S&&S.phase==='wave'&&!paused){autoSpeed();for(let i=0;i<Math.max(S.speed,S.auto||1);i++){step(dt);if(S.phase!=='wave')break}
   $('sHp').textContent=`${Math.max(0,Math.round(S.hp))}/${S.maxhp}`;$('hpI').style.width=Math.max(0,S.hp/S.maxhp*100)+'%';
   if(S.phase==='wave'){$('sub').textContent=`${S.enemies.length+S.queue.length} inimigos restantes`;const sb=$('bSpd');if(sb&&sb.disabled===waveSafe())ui()}draw()}
  if(S&&S.eAnim){S.eAnim.t+=dt;if(S.eAnim.t>2.4)$('epop').classList.add('fade');if(S.eAnim.t>2.8){stopEAnim();drawEnemy()}else drawEnemy()}
