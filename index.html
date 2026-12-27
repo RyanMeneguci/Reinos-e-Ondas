@@ -104,6 +104,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;
 .best{display:grid;gap:8px}.be{display:flex;gap:10px;align-items:center;text-align:left}.be>img{width:56px;height:56px;object-fit:contain;flex:none}.be b{display:block;font-size:15px}.be span{display:block;font-size:13px;color:#4a361f}
 .be .ch{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.be .ch i{font-style:normal;font-size:12px;background:rgba(90,55,20,.12);border-radius:8px;padding:1px 7px;display:flex;align-items:center;gap:4px}.be .ch .fr img{width:16px;height:16px;border-radius:3px}
 @media(max-width:560px){#nxw{max-width:170px;top:auto;right:auto;left:20px;bottom:222px}#nxw .ic img{height:26px}}
+#prz{position:fixed;z-index:8;display:flex;flex-direction:column;gap:6px;padding:16px 14px 12px!important;width:230px}#prz[hidden]{display:none}#prz>b{font-size:15px;text-align:center}#prz small{color:#6e5537;font-size:11.5px;text-align:center}#prz button{min-height:38px;font-size:14px}
+#bPrz .cnt{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:#a3321f;color:#fff;font-size:12px;line-height:20px;margin-left:4px}
+#bonus{flex:0 0 auto!important;flex-direction:column!important}#bonus button{flex:0 0 auto!important;width:auto;white-space:nowrap;padding:6px 14px}
 #htip{position:fixed;z-index:7;pointer-events:none;padding:12px 14px 9px!important;font-size:12.5px;line-height:1.3;max-width:250px}#htip[hidden]{display:none}#htip b{display:block;font-size:14px}#htip span{display:block;color:#4a361f}#htip .m{color:#6e5537;font-size:11.5px}#htip .big{font-size:17px;font-weight:800;margin:3px 0 1px;color:#2a1a0c}#htip .up{color:#2f6b1f;font-weight:700}#htip .bad{color:#a3321f;font-weight:700}
 .menu{text-align:center;padding:10px 6px 4px}.menu .logo{font-size:clamp(34px,7vw,46px);margin:4px 0 2px}.menu .tag{margin:0 0 18px;color:#6e5537}
 .menu button{display:block;width:100%;max-width:300px;margin:10px auto 0}.menu .big{font-size:20px;padding:14px}.menu .lvl{margin:0 0 6px;font-weight:700}
@@ -918,16 +921,21 @@ function ui(){
  }else if(S.phase==='wave'){msg.textContent=`Onda ${S.round} em andamento`;sub.textContent=`${S.enemies.length+S.queue.length} inimigos restantes`;
   const safe=waveSafe();const sb=addBtn(S.auto>1&&S.speed===1?'Acelerando o fim da onda':safe?`Acelerar ${S.speed}×`:'Acelerar (só com a onda garantida)',()=>{if(!waveSafe())return;S.speed=S.speed===1?2:S.speed===2?4:1;ui()});sb.disabled=!safe;sb.id='bSpd'}
  else if(S.phase==='between'){msg.textContent='Onda vencida!';sub.textContent=''}
- if(bossRound()&&!S.bossKilled&&S.phase!=='wave'&&!S.ev)$('msg').textContent='♛ Onda do chefe: ele vem pelo portão marcado';$('sub').hidden=S.phase!=='wave';$('bEv').textContent=S.ev?'Voltar ao meu reino':'Reino inimigo';$('bEv').classList.toggle('go',!!S.ev);if(S.ev)evText();{const v=inv(),bx=$('bonus');bx.innerHTML='';if(S.mode==='journey'&&(S.phase==='draft'||S.phase==='ready')&&(v.extra||v.steal||v.heal||v.chest||v.coin>=chestPrice())){
-  const h=document.createElement('small');h.textContent='Prêmios';h.style.cssText='font-weight:600;color:var(--mut)';bx.appendChild(h);
-  const mk=(k,label,ok)=>{if(!v[k])return;const b=document.createElement('button');b.textContent=`${label} ×${v[k]}`;b.disabled=!ok;b.onclick=()=>useBonus(k);bx.appendChild(b)};
+ if(bossRound()&&!S.bossKilled&&S.phase!=='wave'&&!S.ev)$('msg').textContent='♛ Onda do chefe: ele vem pelo portão marcado';$('sub').hidden=S.phase!=='wave';$('bEv').textContent=S.ev?'Voltar ao meu reino':'Reino inimigo';$('bEv').classList.toggle('go',!!S.ev);if(S.ev)evText();{const v=inv(),bx=$('bonus');bx.innerHTML='';let pz=$('prz');if(!pz){pz=document.createElement('div');pz.id='prz';pz.className='papiro';document.body.appendChild(pz);document.addEventListener('pointerdown',e=>{const q=$('prz');if(q&&!q.hidden&&!q.contains(e.target)&&!e.target.closest('#bPrz')){S&&(S.przOpen=0);q.hidden=true}},true)}pz.innerHTML='';
+ const can=S.mode==='journey'&&(S.phase==='draft'||S.phase==='ready')&&(v.extra||v.steal||v.heal||v.chest||v.coin>=chestPrice());
+ if(!can){pz.hidden=true;S.przOpen=0}else{
+  const n=(v.extra||0)+(v.steal||0)+(v.heal||0)+(v.chest||0);const tb=document.createElement('button');tb.id='bPrz';tb.className=n?'go':'';tb.innerHTML=`🎁 Prêmios${n?` <b class="cnt">${n}</b>`:''}`;tb.onclick=()=>{S.przOpen=!S.przOpen;S.chestOpen=0;ui()};bx.appendChild(tb);
+  const box=pz,h=document.createElement('b');h.textContent='Prêmios';box.appendChild(h);
+  const mk=(k,label,ok)=>{if(!v[k])return;const b=document.createElement('button');b.textContent=`${label} ×${v[k]}`;b.disabled=!ok;b.onclick=()=>{S.przOpen=0;useBonus(k)};box.appendChild(b)};
   mk('extra',S.extraPick?'+1 peça ativa':'+1 peça',S.phase==='draft'&&!S.extraPick&&S.draft.filter(t=>!t.by).length>=3);
   mk('steal','Destruir peça',S.ehist.length>0);mk('heal','+10 vida',true);
-  if(v.coin>=chestPrice()&&v.chest<CHESTMAX){const b=document.createElement('button');b.textContent=`Comprar baú · ${chestPrice()}🪙`;b.style.whiteSpace="nowrap";b.onclick=buyChest;bx.appendChild(b)}
-  if(v.chest){if(S.chestOpen){const opt=(k,l,ok)=>{const b=document.createElement('button');b.textContent=l;b.disabled=!ok;b.onclick=()=>{S.chestOpen=0;v.chest--;v[k]++;persist();useBonus(k);ui()};bx.appendChild(b)};
-    opt('extra','Baú → +1 peça',S.phase==='draft'&&!S.extraPick&&S.draft.filter(t=>!t.by).length>=3);opt('steal','Baú → destruir peça',S.ehist.length>0);opt('heal','Baú → +10 vida',true);
-    const c=document.createElement('button');c.textContent='Fechar baú';c.onclick=()=>{S.chestOpen=0;ui()};bx.appendChild(c)}
-   else{const b=document.createElement('button');b.className='go';b.textContent=`Baú do chefe ×${v.chest}`;b.onclick=()=>{S.chestOpen=1;ui()};bx.appendChild(b)}}}}
+  if(v.chest){if(S.chestOpen){const hh=document.createElement('small');hh.textContent='O baú vira um destes prêmios:';box.appendChild(hh);const opt=(k,l,ok)=>{const b=document.createElement('button');b.textContent=l;b.disabled=!ok;b.onclick=()=>{S.chestOpen=0;S.przOpen=0;v.chest--;v[k]++;persist();useBonus(k);ui()};box.appendChild(b)};
+    opt('extra','+1 peça',S.phase==='draft'&&!S.extraPick&&S.draft.filter(t=>!t.by).length>=3);opt('steal','Destruir peça inimiga',S.ehist.length>0);opt('heal','+10 vida',true);
+    const c=document.createElement('button');c.textContent='Voltar';c.onclick=()=>{S.chestOpen=0;ui()};box.appendChild(c)}
+   else{const b=document.createElement('button');b.className='go';b.textContent=`Abrir baú ×${v.chest}`;b.onclick=()=>{S.chestOpen=1;ui()};box.appendChild(b)}}
+  const pr=chestPrice(),cb=document.createElement('button');cb.textContent=`Comprar baú · ${pr} 🪙`;cb.disabled=!(v.coin>=pr&&v.chest<CHESTMAX);cb.title=`Você tem ${v.coin} 🪙`;cb.onclick=()=>{buyChest()};box.appendChild(cb);
+  const ct=document.createElement('small');ct.textContent=`Você tem ${v.coin} 🪙 · elite = 1, chefe = 5`;box.appendChild(ct);
+  pz.hidden=!S.przOpen;if(S.przOpen){requestAnimationFrame(()=>{const r=tb.getBoundingClientRect(),w=pz.offsetWidth,hgt=pz.offsetHeight;pz.style.left=Math.max(20,Math.min(innerWidth-w-20,r.left+r.width/2-w/2))+'px';pz.style.top=Math.max(14,r.top-hgt-18)+'px'})}}}
  $('rot').hidden=!(S.phase==='draft'&&S.mine);
  $('regs').innerHTML=regList();$('earmy').innerHTML=armyList();
  draw();drawEnemy();renderTut();
