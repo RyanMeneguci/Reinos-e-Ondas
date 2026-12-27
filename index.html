@@ -39,7 +39,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;
 .dcol{display:flex;flex-direction:column;gap:8px}
 .dcol button{width:100%;font-size:14px}
 .card{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;height:auto}
-.card canvas{width:100%;max-width:100px;aspect-ratio:2;height:auto;border-radius:5px}
+.card canvas{width:100%;max-width:120px;aspect-ratio:2;height:auto;border-radius:5px}
 .card .stat2{color:var(--ink);font-weight:600}.card small{font-size:12px;color:var(--mut);font-weight:400;line-height:1.2;text-align:center}
 .card.sel{border:3px solid var(--acc);background:light-dark(#fff6d6,#3a3320)}.card.e{border:2px solid var(--red);opacity:.7}.card.warn{border:2px solid var(--red)}.card.x{opacity:.35}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
@@ -192,7 +192,7 @@ body.noinfo #left{transform:translateX(calc(-100% - 20px))}
 #tray{left:50%!important;right:auto!important;top:auto!important;bottom:8px!important;transform:translateX(-50%);width:min(760px,calc(100% - 16px))!important;max-height:none!important;flex-direction:row!important;flex-wrap:wrap;align-items:stretch;justify-content:center;gap:6px!important;overflow:visible!important}
 #tray #cards{flex:1 1 420px;flex-direction:row!important;gap:6px!important}
 #tray #cards .card{flex:1 1 0;padding:4px 6px!important;gap:1px;min-height:0}
-#tray .card canvas{max-width:64px}
+#tray .card canvas{max-width:84px}
 #tray .card small{font-size:10.5px!important;line-height:1.2}
 #tray .card .nm{display:none}
 #tray .card .stat2{font-size:11px!important}
@@ -220,7 +220,8 @@ const T={
  deserto:{n:'Deserto',c:'#e7b878',pass:1,slow:.4,stime:3,unit:'Quem pisa fica bem mais lento, e a areia continua atrasando por 3 segundos depois que ele sai'}
 };
 const TK=Object.keys(T);
-const GUIA={campo:['Lanceiros','golpe forte'],floresta:['Arqueiros','atiram de longe'],pasto:['Cavalaria','acerta 3 de uma vez'],sombria:['Veneno','fura armadura'],deserto:['Areia','deixa lento'],lago:['Vida','+vida no castelo'],montanha:['Muralha','bloqueia o caminho']};
+const GUIA={campo:['Lanceiros','Alcance curto / Alto dano'],floresta:['Arqueiros','Dano pequeno / Alto alcance'],pasto:['Cavalaria','Dano médio / Acerta 3 de uma vez'],sombria:['Veneno','Dano de veneno por segundo / Fura armadura'],deserto:['Areia','Aplica lentidão'],lago:['Vida','+vida no castelo'],montanha:['Muralha','Bloqueia o caminho / Bônus para estruturas conectadas']};
+const TOP={};for(const k of ['campo','floresta','pasto','sombria','deserto','lago','montanha']){const i=new Image();i.src='assets/top_'+k+'.webp';i.onload=()=>{try{S&&ui()}catch(e){}};TOP[k]=i}
 const GORD=['campo','floresta','pasto','sombria','deserto','lago','montanha'];
 function guiaHTML(){return '<div class="guia">'+GORD.map(k=>`<div><img src="assets/${k}.webp" alt=""><b>${T[k].n} → ${GUIA[k][0]}</b><span>${GUIA[k][1]}</span></div>`).join('')+'</div>'}
 const BAL={c0:.8,c1:.45,hpg:.06,cnt:.9,arm:.5,el:.5};
@@ -254,7 +255,7 @@ const cv=$('board'),ctx=cv.getContext('2d'),ecv=$('ecv'),ectx=ecv.getContext('2d
 let S=null,cs=60;
 /* ---------- visual isométrico ---------- */
 const ISO=.522,IK={k:1,ox:0,oy:0,W:0};
-const TM={campo:{h:.6406,yl:.2635},castelo:{h:.7094,yl:.3414},deserto:{h:.6281,yl:.2604},floresta:{h:.6844,yl:.3182},grama:{h:.6281,yl:.2609},lago:{h:.6281,yl:.2609},montanha:{h:.6781,yl:.3093},pasto:{h:.6281,yl:.2609},portao:{h:.725,yl:.3568},sombria:{h:.6937,yl:.3282}};
+const TM={campo:{h:.7625,yl:.3953},castelo:{h:.7094,yl:.3414},deserto:{h:.6281,yl:.2604},floresta:{h:.6844,yl:.3182},grama:{h:.6281,yl:.2609},lago:{h:.6281,yl:.2609},montanha:{h:.6781,yl:.3093},pasto:{h:.6281,yl:.2609},portao:{h:.725,yl:.3568},sombria:{h:.6937,yl:.3282}};
 const IMG={},TC={};let tcW=0;
 const ANI={campo:{},pasto:{},sombria:{},floresta:{},lago:{}};for(const n in ANI){const i=new Image();i.src='assets/'+n+'_anim.webp';ANI[n].img=i}
 for(const n in TM){const i=new Image();i.onload=()=>{tcW=0;draw()};i.src='assets/'+n+'.webp';IMG[n]=i}
@@ -677,7 +678,7 @@ function glyph(g,t,x,y,s){
 function crowns(g,n,x,y,s){for(let i=0;i<n;i++){const cx=x+s*.08+i*s*.2,cy=y+s*.08,w=s*.17,h=s*.12;
  g.beginPath();g.moveTo(cx,cy+h);g.lineTo(cx,cy);g.lineTo(cx+w*.25,cy+h*.5);g.lineTo(cx+w*.5,cy);g.lineTo(cx+w*.75,cy+h*.5);g.lineTo(cx+w,cy);g.lineTo(cx+w,cy+h);g.closePath();
  g.fillStyle='#f5c518';g.fill();g.strokeStyle='#6b4f00';g.lineWidth=1;g.stroke()}}
-function tileCell(g,h,x,y,s){g.fillStyle=T[h.t].c;g.fillRect(x,y,s,s);glyph(g,h.t,x,y,s);crowns(g,h.cr,x,y,s)}
+function tileCell(g,h,x,y,s){const im=TOP[h.t];if(im&&im.complete&&im.naturalWidth)g.drawImage(im,x,y,s,s);else{g.fillStyle=T[h.t].c;g.fillRect(x,y,s,s);glyph(g,h.t,x,y,s)}crowns(g,h.cr,x,y,s)}
 function castle(g,x,y,s){g.fillStyle='#6f7b72';g.fillRect(x+1,y+1,s-2,s-2);g.fillStyle='#d9d4c7';
  g.fillRect(x+s*.2,y+s*.38,s*.6,s*.45);for(let i=0;i<4;i++)g.fillRect(x+s*(.2+i*.17),y+s*.28,s*.09,s*.12);
  g.fillStyle='#4a3a2a';g.beginPath();g.arc(x+s*.5,y+s*.68,s*.09,Math.PI,0);g.lineTo(x+s*.59,y+s*.83);g.lineTo(x+s*.41,y+s*.83);g.fill();
@@ -788,8 +789,8 @@ function draw(){
 }
 
 /* ---------- interface ---------- */
-function miniTile(t){const c=document.createElement('canvas'),d=devicePixelRatio||1;c.width=96*d;c.height=48*d;const g=c.getContext('2d');g.scale(d,d);
- tileCell(g,t.h[0],0,0,48);tileCell(g,t.h[1],48,0,48);g.strokeStyle='#222';g.lineWidth=2;g.beginPath();g.moveTo(48,0);g.lineTo(48,48);g.stroke();return c}
+function miniTile(t){const c=document.createElement('canvas'),d=devicePixelRatio||1;c.width=128*d;c.height=64*d;const g=c.getContext('2d');g.scale(d,d);g.imageSmoothingQuality='high';
+ tileCell(g,t.h[0],0,0,64);tileCell(g,t.h[1],64,0,64);g.strokeStyle='#3a2410';g.lineWidth=2;g.strokeRect(1,1,126,62);g.beginPath();g.moveTo(64,0);g.lineTo(64,64);g.stroke();return c}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function regList(){if(!S.regs.length)return '<span>Nenhuma região ainda. Encoste peças no castelo para começar.</span>';
  return [...S.regs].sort((a,b)=>TK.indexOf(a.t)-TK.indexOf(b.t)||b.size-a.size).map(r=>`<div><i class="sw" style="background:${T[r.t].c}"></i><b>${T[r.t].n} (${r.size}${r.cr?`, ${r.cr} coroa${r.cr>1?'s':''}`:''})</b><span>${effect(r)}</span></div>`).join('')}
