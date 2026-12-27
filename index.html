@@ -107,6 +107,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:1240px;
 #prz{position:fixed;z-index:8;display:flex;flex-direction:column;gap:6px;padding:16px 14px 12px!important;width:230px}#prz[hidden]{display:none}#prz>b{font-size:15px;text-align:center}#prz small{color:#6e5537;font-size:11.5px;text-align:center}#prz button{min-height:38px;font-size:14px}
 #bPrz .cnt{display:inline-block;min-width:20px;height:20px;border-radius:10px;background:#a3321f;color:#fff;font-size:12px;line-height:20px;margin-left:4px}
 #bonus{flex:0 0 auto!important;flex-direction:column!important}#bonus button{flex:0 0 auto!important;width:auto;white-space:nowrap;padding:6px 14px}
+
 #htip{position:fixed;z-index:7;pointer-events:none;padding:12px 14px 9px!important;font-size:12.5px;line-height:1.3;max-width:250px}#htip[hidden]{display:none}#htip b{display:block;font-size:14px}#htip span{display:block;color:#4a361f}#htip .m{color:#6e5537;font-size:11.5px}#htip .big{font-size:17px;font-weight:800;margin:3px 0 1px;color:#2a1a0c}#htip .up{color:#2f6b1f;font-weight:700}#htip .bad{color:#a3321f;font-weight:700}
 .menu{text-align:center;padding:10px 6px 4px}.menu .logo{font-size:clamp(34px,7vw,46px);margin:4px 0 2px}.menu .tag{margin:0 0 18px;color:#6e5537}
 .menu button{display:block;width:100%;max-width:300px;margin:10px auto 0}.menu .big{font-size:20px;padding:14px}.menu .lvl{margin:0 0 6px;font-weight:700}
@@ -218,7 +219,36 @@ body.noinfo #left{transform:translateX(calc(-100% - 20px))}
 #tip{top:calc(var(--hudb,70px) + 44px)!important}
 @media(max-width:600px){#tray #bonus{flex-wrap:wrap!important;gap:6px!important}#tray #bonus>small{flex:0 0 100%;width:100%;margin:0}#tray #bonus button{flex:1 1 30%!important;min-height:44px;font-size:13px;padding:2px 4px;line-height:1.15}#tray #acts,#tray #bonus{flex:1 1 100%;flex-direction:row!important}#tray #acts button,#tray #bonus button{flex:1 1 0!important;width:auto}#status{max-width:calc(100% - 150px);padding:4px 12px}#status #msg{font-size:13px}#status #sub{display:none}}
 </style>
-<style>#ov .in [data-go],#ov .in [data-ok]{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 14px rgba(234,211,159,.95),0 3px 0 #6b3f0c}#ov{touch-action:pan-y}#ov .in{max-height:calc(100dvh - 56px)!important;overflow:visible!important;display:flex;flex-direction:column;padding:16px 4px!important}#ovIn{overflow-y:auto;min-height:0;flex:1 1 auto;padding:6px 18px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style><div id="ov"><div class="in papiro"><div id="ovIn"></div></div></div>
+<style>#ov .in [data-go],#ov .in [data-ok]{position:sticky;bottom:0;z-index:2;box-shadow:0 -6px 14px rgba(234,211,159,.95),0 3px 0 #6b3f0c}#ov{touch-action:pan-y}#ov .in{max-height:calc(100dvh - 56px)!important;overflow:visible!important;display:flex;flex-direction:column;padding:16px 4px!important}#ovIn{overflow-y:auto;min-height:0;flex:1 1 auto;padding:6px 18px;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}body.land #hud{top:4px!important;left:4px!important;right:4px!important;padding:3px 6px 3px 10px!important;gap:2px 12px!important;flex-wrap:nowrap!important}
+body.land #hud h1{display:none}
+body.land #hud .brk{display:none!important}
+body.land #hud .stat{font-size:12px;white-space:nowrap}
+body.land #hud .stat b{font-size:14px}
+body.land #hud .hpbar{width:80px;height:9px}
+body.land #hud button{min-height:30px!important;padding:0 10px;font-size:13px}
+body.land #hud #bHelp,body.land #hud #bSnd{width:32px}
+body.land #tray{left:auto!important;right:6px!important;top:calc(var(--hudb,48px) - 2px)!important;bottom:6px!important;transform:none!important;width:262px!important;flex-direction:column!important;flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-y:auto!important;overflow-x:hidden;gap:5px!important;scrollbar-width:none}
+body.land #tray #cards{flex:0 0 auto!important;flex-direction:column!important;gap:5px!important}
+body.land #tray .card{flex-direction:row!important;flex:0 0 auto!important;align-items:center;gap:8px;padding:4px 8px!important;text-align:left;min-height:0}
+body.land #tray .card canvas{width:96px!important;max-width:96px!important;flex:none}
+body.land #tray .card small,body.land #tray .card .lbl{text-align:left}
+body.land #tray #acts,body.land #tray #bonus{flex:0 0 auto!important;flex-direction:row!important;flex-wrap:wrap!important;gap:5px!important}
+body.land #tray #acts button,body.land #tray #bonus button{flex:1 1 45%!important;min-height:36px!important;font-size:13px!important;padding:2px 6px}
+body.land #status{left:calc((100% - 274px)/2)!important;top:calc(var(--hudb,48px) - 4px)!important;max-width:calc(100% - 420px)!important;padding:3px 12px!important}
+body.land #status #sub{display:none}
+body.land #status #msg{font-size:13px}
+body.land #bEv{right:280px!important;top:calc(var(--hudb,48px) + 2px)!important;min-height:30px}
+body.land #nxw{right:284px!important;left:auto!important;bottom:auto!important;top:calc(var(--hudb,48px) + 46px)!important;max-width:170px}
+body.land #nxw .ic img{height:26px}
+body.land #zui{bottom:8px!important}
+body.land #prz{width:220px}
+body.land #hud button{order:9}body.land #hud #bLv{margin-left:auto}
+body.land #tray .card{display:grid!important;grid-template-columns:92px minmax(0,1fr);column-gap:8px;align-items:center;padding:5px 30px 5px 6px!important}
+body.land #tray .card>*{grid-column:2;text-align:left!important;margin:0}body.land #tray .card>canvas{grid-column:1;grid-row:1/span 4;width:92px!important;max-width:92px!important}
+body.land #tray .card .ib{grid-column:auto}
+body.land #nxw{left:8px!important;right:auto!important;top:auto!important;bottom:8px!important}
+body.land #nxw{left:20px!important}body.land #rot{right:282px!important;top:calc(var(--hudb,48px) + 44px)!important;left:auto!important;bottom:auto!important}body.land #tray .card .ib{top:4px;right:4px}
+</style><div id="ov"><div class="in papiro"><div id="ovIn"></div></div></div>
 <script>
 {
 let N=7,C=3,G=N+2;const DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
@@ -598,7 +628,7 @@ function nextPanel(){let p=$('nxw');if(!p){p=document.createElement('button');p.
  else{const et=S.mine?predictEnemy(S.mine):null,{f,rows:r}=forecast(et?statsWith(et):undefined);rows=r.map(([k,v])=>[k,Math.round(v)]).filter(([,v])=>v>0);boss=f.boss&&S.mode!=='tutorial';hpm=f.hpMult}
  const pl=gatePlan();
  p.innerHTML=`<b>Próxima onda <span class="i">i</span></b><div class="ic">`+rows.map(([k,v])=>`<span title="${EN[k].n}"><img src="${enemyIcon(k)}" alt="">${S.phase==='ready'?'':'~'}${v}</span>`).join('')+(boss?`<span class="bs" title="${EN.chefe.n}"><img src="${enemyIcon('chefe')}" alt="">♛</span>`:'')+`</div><small>vida ×${fmt(hpm*HPF())}${pl&&pl.fly?` · ${pl.fly} voando`:''}</small>`;
- p.hidden=false;if(innerWidth<=560){const cd=$('cards').getBoundingClientRect();p.style.bottom=Math.max(120,innerHeight-cd.top+18)+'px'}else p.style.bottom=''}
+ p.hidden=false;if(innerWidth<=560&&!document.body.classList.contains('land')){const cd=$('cards').getBoundingClientRect();p.style.bottom=Math.max(120,innerHeight-cd.top+18)+'px'}else p.style.bottom=''}
 
 const SRCN={campo:'Lanceiros',floresta:'Arqueiros',pasto:'Cavalaria',sombria:'Veneno',castelo:'Castelo'};
 function showSummary(){const W=S.ws;if(!W)return;let p=$('sumy');if(!p){p=document.createElement('div');p.id='sumy';p.className='papiro';document.body.appendChild(p);p.onclick=()=>p.hidden=true}
@@ -752,8 +782,8 @@ function badgePos(r){const mx=r.cells.reduce((q,c)=>q+c[0],0)/r.size,my=r.cells.
 function size(){const w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(!w||!h)return;if(size.G!==G){V.z=1;V.px=V.py=0;size.G=G}
  const mob=innerWidth<900,gr=cv.getBoundingClientRect(),hb=$('hud').getBoundingClientRect().bottom-gr.top,tr=$('tray').getBoundingClientRect(),lf=$('left').getBoundingClientRect();
  document.documentElement.style.setProperty('--hudb',(hb+8)+'px');
- let L=8,R=w-8,T=hb+50,B=h-8;
- B=Math.max(T+120,tr.top-gr.top-6);
+ let L=8,R=w-8,T=hb+50,B=h-8;const land=matchMedia('(orientation:landscape) and (max-height:560px)').matches;document.body.classList.toggle('land',land);
+ if(land){R=Math.min(w-8,tr.left-gr.left-6);T=hb+30;B=h-6}else B=Math.max(T+120,tr.top-gr.top-6);
  cs=Math.min((R-L)*.49/(G-.7),(B-T)/(2*G*ISO+.76));const W1=2*cs,oy1=T+W1*.16;IK.cx0=(L+R)/2;IK.cy0=oy1+G*cs*ISO;
  cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);view();
  const ew=ecv.clientWidth;ecv.width=ew*d;ecv.height=ew*d;ectx.setTransform(d,0,0,d,0,0)}
@@ -1020,5 +1050,7 @@ size();
 startMenu();
 }
 </script>
+<script>(()=>{let shown=0;const chk=()=>{if(shown)return;if(innerWidth<560&&innerHeight>innerWidth){shown=1;const d=document.createElement('div');d.id='rotHint';d.className='papiro';d.textContent='🔄 Gire o celular: na horizontal o tabuleiro fica bem maior';document.body.appendChild(d);d.onclick=()=>d.remove();setTimeout(()=>d.remove(),5000)}};addEventListener('load',()=>setTimeout(chk,600))})()</script>
+<style>#rotHint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;padding:12px 16px!important;font-size:14px;width:min(320px,calc(100% - 48px));text-align:center}</style>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>
 </html>
