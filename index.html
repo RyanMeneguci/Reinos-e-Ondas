@@ -1135,8 +1135,9 @@ $('bInfo').onclick=()=>{const mob=innerWidth<900;document.body.classList.toggle(
 for(const id of['enbox','defbox','legbox'])$(id).addEventListener('toggle',()=>{size();drawEnemy()});
 
 let last=performance.now();
+const PLOCK=matchMedia('(orientation:portrait) and (max-width:600px) and (pointer:coarse)');
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- const paused=!$('ov').hidden;if(S&&S.phase==='wave'&&!paused){autoSpeed();for(let i=0;i<Math.max(S.speed,S.auto||1);i++){step(dt);if(S.phase!=='wave')break}
+ const paused=!$('ov').hidden||PLOCK.matches;if(S&&S.phase==='wave'&&!paused){autoSpeed();for(let i=0;i<Math.max(S.speed,S.auto||1);i++){step(dt);if(S.phase!=='wave')break}
   $('sHp').textContent=`${Math.max(0,Math.round(S.hp))}/${S.maxhp}`;$('hpI').style.width=Math.max(0,S.hp/S.maxhp*100)+'%';
   if(S.phase==='wave'){$('sub').textContent=`${S.enemies.length+S.queue.length} inimigos restantes`;const sb=$('bSpd');if(sb&&sb.disabled===waveSafe())ui()}draw()}
  if(S&&S.eAnim){S.eAnim.t+=dt;if(S.eAnim.t>2.4)$('epop').classList.add('fade');if(S.eAnim.t>2.8){stopEAnim();drawEnemy()}else drawEnemy()}
@@ -1150,7 +1151,7 @@ size();
 startMenu();
 }
 </script>
-<script>(()=>{let shown=0;const chk=()=>{if(shown)return;if(innerWidth<560&&innerHeight>innerWidth){shown=1;const d=document.createElement('div');d.id='rotHint';d.className='papiro';d.textContent='🔄 Gire o celular: na horizontal o tabuleiro fica bem maior';document.body.appendChild(d);d.onclick=()=>d.remove();setTimeout(()=>d.remove(),5000)}};addEventListener('load',()=>setTimeout(chk,600))})()</script>
+<div id="rotLock"><div class="papiro"><div class="ph">📱</div><b>Gire o celular</b><span>Reinos e Ondas é jogado na horizontal.</span></div></div>
 <style>#rotHint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;padding:12px 16px!important;font-size:14px;width:min(320px,calc(100% - 48px));text-align:center}.maptoast{position:fixed;left:50%;top:120px;transform:translateX(-50%);z-index:9;padding:14px 18px!important;font-size:14px;width:min(360px,calc(100% - 48px));text-align:center;display:grid;gap:4px;cursor:pointer}
 
 #zui{display:none!important}
@@ -1214,6 +1215,11 @@ body.land #hud button{z-index:12!important}
 .pkc div{display:flex;flex-direction:column;gap:3px;font-size:13px}
 .pkc .nm{font-size:14px}.pkc .r{color:#a3180f;font-size:12px}
 #info .spi{font-size:40px;width:64px;text-align:center;flex:none}
+#rotLock{display:none}
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){#rotLock{display:flex;position:fixed;inset:0;z-index:9999;background:#13221a;align-items:center;justify-content:center;touch-action:none}
+#rotLock .papiro{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 28px!important;text-align:center;width:min(300px,calc(100% - 48px));font-size:15px}
+#rotLock .ph{font-size:56px;animation:rotP 2.2s ease-in-out infinite}#rotLock b{font-size:20px}}
+@keyframes rotP{0%,25%{transform:rotate(0)}50%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
 </style>
 <script>if('serviceWorker' in navigator){let rl=0;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{}))}</script></body>
 </html>
