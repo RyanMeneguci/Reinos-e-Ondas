@@ -270,7 +270,7 @@ const EnC={cristal:{n:'Cristal arcano',ic:'💎',d:'Dano ×2, mas tem 1 chance e
 const CURSE={nevoa:{n:'Névoa',ic:'🌫',d:'suas tropas têm 25% menos alcance nesta onda'},pedra:{n:'Pedregulho',ic:'🪨',d:'uma pedra cai num espaço livre do seu reino e fica lá'},portao:{n:'Novo portão',ic:'🚪',d:'um portão extra se abre na borda nesta onda'},praga:{n:'Praga',ic:'🦠',d:'sua casa com mais coroas perde uma coroa'}};
 const CUOF={mago:'nevoa',catapulta:'pedra',estandarte:'portao',templo:'praga',cristal:'nevoa',ouro:'portao',bencao:'praga'};
 const SPD=['mago campo','mago floresta','catapulta pasto','catapulta campo','estandarte campo','estandarte floresta','coringa pasto','coringa floresta','templo lago','templo campo'];
-const PACKP=8,PACKMAX=3;
+const PACKP=()=>8+4*((inv().spDeck||[]).length),SPMAX=8;
 const SPIC={mago:'🔮',catapulta:'🪨',estandarte:'🚩',coringa:'🃏',templo:'⛪'};
 const TK=Object.keys(T);
 const GUIA={campo:['Lanceiros','Alcance curto / Alto dano'],floresta:['Arqueiros','Dano pequeno / Alto alcance'],pasto:['Cavalaria','Dano médio / Acerta 3 de uma vez'],sombria:['Veneno','Dano de veneno por segundo / Fura armadura'],deserto:['Areia','Aplica lentidão'],lago:['Vida','+vida no castelo'],montanha:['Muralha','Bloqueia o caminho / Bônus para estruturas conectadas'],mago:['Mago','Alcance médio / Ignora armadura'],catapulta:['Catapulta','Longo alcance / Dano em área / Lentidão'],estandarte:['Estandarte','Dobra as coroas dos vizinhos'],coringa:['Coringa','Vira o terreno vizinho mais forte'],templo:['Templo','Cura o castelo a cada onda']};
@@ -292,20 +292,20 @@ const SIDE={N:'Norte',E:'Leste',S:'Sul',W:'Oeste'};
 const LV=[
  {n:'A aldeia',size:5,rounds:5,gates:[['N',2]],str:0.9,start:1},
  {n:'Dois caminhos',size:5,rounds:6,gates:[['N',1],['E',3]],str:1.1,start:2},
- {n:'A fronteira',size:7,rounds:6,gates:[['N',3]],str:1.2,start:2},
- {n:'Dois flancos',size:7,rounds:7,gates:[['N',1],['E',5]],str:.92,start:3},
- {n:'Cerco',size:7,rounds:8,gates:[['N',4],['W',1],['E',5]],str:1.33,start:3},
- {n:'Por todos os lados',size:7,rounds:9,gates:[['N',1],['E',1],['S',5],['W',5]],str:1.5,start:4},
- {n:'A travessia',size:7,rounds:6,gates:[['N',3]],str:0.85,start:2,map:['#######','~=~~~=~','#######','#######','#######','#######','#######']},
- {n:'Margem leste',size:7,rounds:7,gates:[['N',1],['E',5]],str:1.5,start:3,map:['#####~#','#####=#','#####~#','#####~#','#####~#','#####~#','#####~#']},
- {n:'As duas pontes',size:7,rounds:8,gates:[['N',4],['W',1],['E',5]],str:1.5,start:3,map:['#######','#######','#######','#######','~=~~~=~','#######','#######']},
- {n:'Cercados pelo rio',size:7,rounds:9,gates:[['N',1],['E',1],['S',5],['W',5]],str:1.05,start:4,map:['#######','#######','#######','#######','~~=~~~=','#######','#######']},
- {n:'Templo esquecido',size:9,rounds:9,gates:[['N',2],['E',6],['S',6]],str:1.55,start:5,map:['..#####..','.#######.','####R####','##R######','#########','######R##','#########','.##R####.','..#####..']},
- {n:'A cruz de pedra',size:9,rounds:10,gates:[['N',6],['E',2],['S',2],['W',6]],str:1.4,start:6,map:['..#####..','..#####..','#########','##R###R##','#########','##R###R##','#########','..#####..','..#####..']},
- {n:'O coração das ruínas',size:9,rounds:12,gates:[['N',4],['E',4],['S',4],['W',4]],str:1.35,start:6,map:['...###...','..#####..','.###R###.','##R###R##','#########','##R###R##','.###R###.','..#####..','...###...']},
- {n:'Terras largas',size:9,rounds:9,gates:[['N',2],['E',6],['S',6]],str:1.35,start:5},
- {n:'Quatro portões',size:9,rounds:10,gates:[['N',6],['E',2],['S',2],['W',6]],str:1.5,start:6},
- {n:'A grande horda',size:9,rounds:12,gates:[['N',4],['E',4],['S',4],['W',4]],str:1.82,start:6}
+ {n:'A fronteira',size:7,rounds:6,gates:[['N',3]],str:1.26,start:2},
+ {n:'Dois flancos',size:7,rounds:7,gates:[['N',1],['E',5]],str:0.97,start:3},
+ {n:'Cerco',size:7,rounds:8,gates:[['N',4],['W',1],['E',5]],str:1.4,start:3},
+ {n:'Por todos os lados',size:7,rounds:9,gates:[['N',1],['E',1],['S',5],['W',5]],str:1.58,start:4},
+ {n:'A travessia',size:7,rounds:6,gates:[['N',3]],str:0.89,start:2,map:['#######','~=~~~=~','#######','#######','#######','#######','#######']},
+ {n:'Margem leste',size:7,rounds:7,gates:[['N',1],['E',5]],str:1.58,start:3,map:['#####~#','#####=#','#####~#','#####~#','#####~#','#####~#','#####~#']},
+ {n:'As duas pontes',size:7,rounds:8,gates:[['N',4],['W',1],['E',5]],str:1.58,start:3,map:['#######','#######','#######','#######','~=~~~=~','#######','#######']},
+ {n:'Cercados pelo rio',size:7,rounds:9,gates:[['N',1],['E',1],['S',5],['W',5]],str:1.1,start:4,map:['#######','#######','#######','#######','~~=~~~=','#######','#######']},
+ {n:'Templo esquecido',size:9,rounds:9,gates:[['N',2],['E',6],['S',6]],str:1.63,start:5,map:['..#####..','.#######.','####R####','##R######','#########','######R##','#########','.##R####.','..#####..']},
+ {n:'A cruz de pedra',size:9,rounds:10,gates:[['N',6],['E',2],['S',2],['W',6]],str:1.47,start:6,map:['..#####..','..#####..','#########','##R###R##','#########','##R###R##','#########','..#####..','..#####..']},
+ {n:'O coração das ruínas',size:9,rounds:12,gates:[['N',4],['E',4],['S',4],['W',4]],str:1.42,start:6,map:['...###...','..#####..','.###R###.','##R###R##','#########','##R###R##','.###R###.','..#####..','...###...']},
+ {n:'Terras largas',size:9,rounds:9,gates:[['N',2],['E',6],['S',6]],str:1.42,start:5},
+ {n:'Quatro portões',size:9,rounds:10,gates:[['N',6],['E',2],['S',2],['W',6]],str:1.58,start:6},
+ {n:'A grande horda',size:9,rounds:12,gates:[['N',4],['E',4],['S',4],['W',4]],str:1.91,start:6}
 ];
 let save={unlocked:1};
 try{save=JSON.parse(localStorage.getItem('reinos-ondas-3'))||save}catch(e){}
@@ -389,7 +389,7 @@ function drawDust(g){for(const d of DROP){if(d.t<.26||!!d.e!==!!S.ev)continue;co
  for(const q of d.cells){const x=q%G,y=q/G|0,[cx,cy]=P((x+.5)*cs,(y+.5)*cs);
   for(let k=0;k<10;k++){const an=k/10*Math.PI*2+q,r=IK.W*(.32+.3*u),px=cx+Math.cos(an)*r,py=cy+Math.sin(an)*r*ISO-IK.W*.12*u;
    g.fillStyle=`rgba(${165+k*4},${135+k*3},90,${.8*(1-u)})`;g.beginPath();g.arc(px,py,IK.W*(.05+.07*u),0,7);g.fill()}}}}
-const RR={t:9};const RRN=lv=>lv.rr??2;const RRC=()=>window.RRC??3;
+const RR={t:9};const RRN=lv=>lv.rr??2;const RRC=()=>window.RRC??2;
 function atkFx(g,f,k){const[ex,ey0]=P((f.x+1)*cs,(f.y+1)*cs),[tx,ty0]=P((f.fx+.5)*cs,(f.fy+.5)*cs),ey=ey0-IK.W*.16,ty=ty0-IK.W*.12,W=IK.W,p=1-k;
  if(f.k==='spear'){const a=Math.atan2(ey-ty,ex-tx),ca=Math.cos(a),sa=Math.sin(a),thr=p<.4?p/.4:1-(p-.4)/.6,L=W*.26,tipD=W*(.3-.22*thr),hx=ex-ca*tipD,hy=ey-sa*tipD,al=Math.min(1,k*2.2);
   g.save();g.globalAlpha=al;g.translate(hx,hy);g.rotate(a);g.lineCap='round';g.strokeStyle='#6b4423';g.lineWidth=Math.max(2.4,W*.022);g.beginPath();g.moveTo(-L,0);g.lineTo(-W*.03,0);g.stroke();
@@ -529,7 +529,11 @@ function flow(noise,fly){
  return{d,nx};
 }
 const open=(f=flow())=>gates().filter(p=>pass(p.x,p.y)&&f.d[p.y*N+p.x]<Infinity);
-const allOpen=()=>open().length===gates().length;
+function bridgesOpen(f){let br=null;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const m=mapAt(x,y);if(m==='ponte'||m==='ponte2')(br=br||[]).push(y*N+x)}if(!br)return true;
+ if(br.some(i=>f.d[i]===Infinity))return false;const seen=new Uint8Array(N*N),q=[];for(const g of gates())if(pass(g.x,g.y)){const i=g.y*N+g.x;if(!seen[i]){seen[i]=1;q.push(i)}}
+ while(q.length){const i=q.pop(),x=i%N,y=i/N|0;if(x===C&&y===C)continue;for(const[dx,dy]of DIRS){const u=x+dx,v=y+dy;if(u<0||v<0||u>=N||v>=N)continue;const j=v*N+u;if(!seen[j]&&pass(u,v)){seen[j]=1;q.push(j)}}}
+ return br.every(i=>seen[i])}
+const allOpen=()=>{const f=flow();return open(f).length===gates().length&&bridgesOpen(f)};
 function trace(f,p){const path=[{x:p.x+.5+p.o[0],y:p.y+.5+p.o[1]}];let i=p.y*N+p.x;while(i>=0){path.push({x:i%N+.5,y:(i/N|0)+.5});if(i===C*N+C)break;i=f.nx[i]}return path}
 
 /* ---------- peças ---------- */
@@ -554,6 +558,7 @@ function fits(grid,tile,x,y,r){
 }
 function canPlace(tile,x,y,r){
  if(!fits(S.grid,tile,x,y,r))return false;const c2=cellsFor(x,y,r);
+ if(c2.some(([a,b],i)=>!T[tile.h[i].t].pass&&DIRS.some(([dx,dy])=>{const m=mapAt(a+dx,b+dy);return m==='ponte'||m==='ponte2'})))return false;
  c2.forEach(([a,b],i)=>S.grid[b][a]={t:tile.h[i].t,cr:tile.h[i].cr});const res=allOpen();c2.forEach(([a,b])=>S.grid[b][a]=null);return res;
 }
 function anyPlace(tile){for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(let r=0;r<4;r++)if(canPlace(tile,x,y,r))return true;return false}
@@ -599,7 +604,7 @@ function newGame(li,tut,mode){
  stopEAnim();
  TUT.on=!!tut;TUT.done={};TUT.count=0;
  const lv=LV[li];N=lv.size;C=(N-1)/2;G=N+2;size();
- S={map:null,li,lv,round:1,setup:lv.start,grid:emptyGrid(),eg:emptyGrid(),regs:[],eregs:[],mode:mode||'journey',hp:25,maxhp:25,bonusHP:0,ehist:[],extraPick:0,bossKilled:0,deck:shuffle(DECK.map(t=>({num:t.num,h:t.h}))),curses:[],xg:null,spn:100,rf:1,rr:RRN(lv),
+ S={map:null,li,lv,round:1,setup:lv.start,grid:emptyGrid(),eg:emptyGrid(),regs:[],eregs:[],mode:mode||'journey',hp:25,maxhp:25,bonusHP:0,ehist:[],extraPick:0,bossKilled:0,deck:shuffle(DECK.map(t=>({num:t.num,h:t.h})).concat(!tut&&mode!=='tutorial'?(inv().spDeck||[]).map(t=>({num:t.num,sp:1,h:t.h})):[])),curses:[],xg:null,spn:100,rf:1,rr:RRN(lv),
   touch:S&&S.touch,phase:'draft',draft:[],mine:null,rot:0,enemies:[],proj:[],fx:[],queue:[],spawnT:0,speed:1,hover:null,focus:null,undo:null};
  if(TUT.on){const top=[19,4,1,22,7,11];S.deck=[...top.map(n=>S.deck.find(t=>t.num===n)),...S.deck.filter(t=>!top.includes(t.num))]}
  S.map=buildMap(lv);recompute();S.eregs=regions(S.eg);$('ov').hidden=true;nextDraft();
@@ -720,17 +725,28 @@ function endWaveFx(){let heal=0;const cr=[];
  if(heal>0&&S.hp>0){const v=Math.min(heal,S.maxhp-S.hp);if(v>0){S.hp+=v;S.fx.push({k:'float',txt:`+${v} de vida`,x:C+.5,y:C+.2,t:1.6})}}
  S.curses=(S.curses||[]).filter(c=>c.round!==S.round);if(S.xg&&!S.curses.some(c=>c.k==='portao'))S.xg=null}
 /* ---------- pacotes ---------- */
-function packOffer(){const out=[],used=new Set();let guard=0;
- while(out.length<3&&guard++<50){S.spn=(S.spn||100)+1;
-  if(Math.random()<.62){const d=rnd(SPD),k=d.split(' ')[0];if(used.has(k))continue;used.add(k);out.push({num:S.spn,sp:1,h:d.split(' ').map(x=>({t:x,cr:0}))})}
-  else{const en=rnd(Object.keys(EnC));if(used.has(en))continue;const pool=DECK.filter(t=>t.h.some(h=>en==='bencao'||T[h.t].atk));const b=rnd(pool),h=b.h.map(q=>({...q}));const idx=h.map((q,i)=>i).filter(i=>en==='bencao'||T[h[i].t].atk);h[rnd(idx)].en=en;used.add(en);out.push({num:S.spn,sp:1,h})}}
+function packOffer(){const out=[],used=new Set(),v=inv();let guard=0;
+ while(out.length<3&&guard++<50){v.spn=(v.spn||200)+1;const num=v.spn;
+  if(Math.random()<.62){const d=rnd(SPD),k=d.split(' ')[0];if(used.has(k))continue;used.add(k);out.push({num,sp:1,h:d.split(' ').map(x=>({t:x,cr:0}))})}
+  else{const en=rnd(Object.keys(EnC));if(used.has(en))continue;const pool=DECK.filter(t=>t.h.some(h=>en==='bencao'||T[h.t].atk));const b=rnd(pool),h=b.h.map(q=>({...q}));const idx=h.map((q,i)=>i).filter(i=>en==='bencao'||T[h[i].t].atk);h[rnd(idx)].en=en;used.add(en);out.push({num,sp:1,h})}}
  return out}
-function buyPack(){const v=inv();if(!S||S.mode!=='journey'||v.coin<PACKP||(v.pack||0)>=PACKMAX)return false;v.coin-=PACKP;v.pack=(v.pack||0)+1;persist();SND.play('coin');ui();return true}
+function buyPackOld(){const v=inv();if(!S||S.mode!=='journey'||v.coin<PACKP()||(v.pack||0)>=3)return false;v.coin-=PACKP();v.pack=(v.pack||0)+1;persist();SND.play('coin');ui();return true}
 function packDesc(t){return t.h.map(h=>{const k=h.t;if(h.en)return `<span>${EnC[h.en].ic} <b>${T[k].n} com ${EnC[h.en].n}</b> — ${EnC[h.en].d}</span>`;if(T[k].sp)return `<span>${SPIC[k]} <b>${T[k].n}</b> — ${GUIA[k][1]}</span>`;return ''}).join('')}
 function choosePack(t){const v=inv();if(!(v.pack>0))return;v.pack--;persist();S.offer=null;S.deck.splice(Math.random()*3|0,0,t);$('ov').hidden=true;SND.play('coin');S.fx.push({k:'float',txt:'Peça especial no Monte!',x:C+.5,y:C+.2,t:1.8});ui()}
 function openPack(){const v=inv();if(!S||!(v.pack>0)||!(S.phase==='draft'||S.phase==='ready'))return;if(!S.offer)S.offer=packOffer();
  overlay(`<h2>Pacote de peças</h2><p>Escolha uma peça. Ela entra no Monte e aparece na próxima escolha. Cuidado: se você não pegar, o inimigo pode ficar com ela e lançar uma maldição.</p><div id="pk" class="pk"></div><button style="width:100%;margin-top:10px" data-close>Depois</button>`);
  const box=$('pk');S.offer.forEach(t=>{const b=document.createElement('button');b.className='pkc';b.appendChild(miniTile(t));const d=document.createElement('div');d.innerHTML=`<b class="nm">${t.h.map(h=>T[h.t].n).join(' + ')}</b>${packDesc(t)}<span class="r">Se o inimigo pegar: ☠ ${(k=>k==='?'?'maldição surpresa':CURSE[k].n+' — '+CURSE[k].d)(curseOf(t))}</span>`;b.appendChild(d);b.onclick=()=>choosePack(t);box.appendChild(b)})}
+function addSpecial(t){const v=inv();if(!v.spDeck)v.spDeck=[];v.spDeck.push({num:t.num,sp:1,h:t.h.map(h=>({...h}))});persist()}
+function chapterStart(l){return CH.some(c=>c.from===l)}
+function shopView(next){const v=inv(),c=CH[chOf(J().lv)],own=v.spDeck||[],p=PACKP(),can=v.coin>=p&&own.length<SPMAX;
+ overlay(`<h2>${c?c.n:'Novo capítulo'}</h2><p>Antes de começar, você pode comprar um <b>pacote de peças</b>. Escolha 1 de 3 peças especiais: ela entra no seu baralho <b>para sempre</b>. Cuidado: se ela cair na escolha e você não pegar, o inimigo pode levar e lançar uma maldição.</p>
+ <div class="shopc"><span>Você tem <b>${v.coin} 🪙</b></span>${own.length?`<span>No seu baralho: ${own.map(t=>t.h.map(h=>h.en?EnC[h.en].ic:(SPIC[h.t]||'')).join('')).join(' ')}</span>`:''}</div>
+ <div id="pk" class="pk"></div>
+ <button class="go" id="bBuyP" style="width:100%" ${can?'':'disabled'}>${own.length>=SPMAX?'Baralho de especiais cheio':`Comprar pacote · ${p} 🪙`}</button>
+ <button id="bGoCh" style="width:100%;margin-top:8px">Começar o capítulo</button>`);
+ $('bGoCh').onclick=()=>{J().shop=J().lv;persist();next()};
+ $('bBuyP').onclick=()=>{const v=inv();if(v.coin<PACKP())return;v.coin-=PACKP();persist();SND.play('coin');const offer=packOffer();const box=$('pk');box.innerHTML='<p><b>Escolha uma peça:</b></p>';$('bBuyP').hidden=true;$('bGoCh').hidden=true;
+  offer.forEach(t=>{const b=document.createElement('button');b.className='pkc';b.appendChild(miniTile(t));const d=document.createElement('div');d.innerHTML=`<b class="nm">${t.h.map(h=>T[h.t].n).join(' + ')}</b>${packDesc(t)}<span class="r">Se o inimigo pegar: ☠ ${(k=>k==='?'?'maldição surpresa':CURSE[k].n+' — '+CURSE[k].d)(curseOf(t))}</span>`;b.appendChild(d);b.onclick=()=>{addSpecial(t);shopView(next)};box.appendChild(b)})}}
 function waveWon(){endWaveFx();tutEv('won');persist();S.phase='between';S.fx=[];S.proj=[];S.auto=1;showSummary();ui();const g0=S;setTimeout(()=>{if(S!==g0||S.phase!=='between')return;S.round++;if(S.round>S.lv.rounds)return victory();nextDraft()},600)}
 function victory(){S.phase='over';SND.play('win');
  if(S.mode==='tutorial'){save.tut=1;persist();return overlay(`<h2>Tutorial concluído!</h2><p>Agora começa a jornada de verdade: 9 níveis em 3 capítulos. Os prêmios dos chefes ficam com você ao longo da jornada.</p>${journeyView()}`)}
@@ -771,7 +787,7 @@ const CH=[{n:'Capítulo 1 · A aldeia',from:0,to:1},{n:'Capítulo 2 · As fronte
 const chOf=l=>CH.findIndex(c=>l>=c.from&&l<=c.to);
 function J(){if(!save.j)save.j={lv:0,chInv:{extra:0,steal:0,heal:0}};if(save.j.est==null)save.j.est=3;return save.j}
 const flags=n=>'⚑'.repeat(Math.max(0,n))+'<span style="opacity:.25">'+'⚑'.repeat(Math.max(0,3-n))+'</span>';
-function playJourney(){const j=J();if(j.done)return newJourney();j.lvInv={...inv()};persist();newGame(j.lv,!save.tut&&j.lv===0,'journey')}
+function playJourney(){const j=J();if(j.done)return newJourney();const go=()=>{j.lvInv={...inv()};persist();newGame(j.lv,!save.tut&&j.lv===0,'journey')};if(save.tut&&chapterStart(j.lv)&&j.shop!==j.lv&&inv().coin>=PACKP()&&(inv().spDeck||[]).length<SPMAX)return shopView(go);go()}
 function newJourney(){save.j={lv:0,est:3,chInv:{extra:0,steal:0,heal:0}};save.inv={extra:0,steal:0,heal:0};persist();playJourney()}
 function startMenu(){const j=J(),first=!save.tut;
  overlay(`<div class="menu"><h2 class="logo">Reinos e Ondas</h2><p class="tag">Monte seu reino. Defenda o castelo.</p>
@@ -1013,7 +1029,7 @@ function renderTut(){document.querySelectorAll('.tut-hl').forEach(e=>e.classList
  if(st.tg)document.querySelector(st.tg)?.classList.add('tut-hl')}
 const HOW=`<ol class="how"><li><div><b>Escolha uma peça</b></div></li><li><div><b>Encaixe no seu reino</b></div></li><li><div><b>Defenda o castelo</b></div></li></ol>`;
 function ui(){ui0();uiPost()}
-function landIcons(){const map=[[/^Descartar/,'🗑'],[/^Trocar peças \((\d+)\)/,(m)=>'🔄 '+m[1]],[/^Desfazer/,'↶'],[/^Acelerar|^Acelerando/,'⏩'],[/^Defender/,'⚔ Defender!']];
+function landIcons(){const map=[[/^Descartar/,'🗑'],[/^Trocar peças \((\d+)\)/,(m)=>'🔄 −'+RRC()+'❤ ('+m[1]+')'],[/^Desfazer/,'↶'],[/^Velocidade (\d)x/,(m)=>'⏩ '+m[1]+'x'],[/^Defender/,'⚔ Defender!']];
  for(const b of document.querySelectorAll('#acts button')){const t=b.textContent.trim();for(const[re,ic]of map){const m=t.match(re);if(m){b.title=t;b.textContent=typeof ic==='function'?ic(m):ic;b.classList.add('ico');break}}}}
 function uiPost(){if(!S)return;document.body.classList.toggle('busy',!!S.tr);if(document.body.classList.contains('land'))landIcons();const m=$('msg').textContent;$('status').classList.toggle('quiet',S.phase==='draft'&&S.mode!=='tutorial'&&!TUT.on&&!S.ev&&!/^Peça extra|^Sem lugar|^Nenhum/.test(m));const sb=$('bSum');if(sb)sb.hidden=!S.lastSum;if(S.tr&&S.ev&&S.evMsg){$('status').classList.remove('quiet');$('msg').textContent=S.evMsg;$('sub').hidden=true}}
 function ui0(){
@@ -1035,7 +1051,7 @@ function ui0(){
   if(S.mine&&S.touch){const b=addBtn('Colocar aqui',()=>{if(S.hover)placeAt(...S.hover)},'go');b.id='bPut';b.disabled=!(S.hover&&canPlace(S.mine,...S.hover,S.rot))}
   if(S.mine&&S.touch)addBtn('Girar',rotate);
   if(S.mine)addBtn('Escolher outra peça',()=>{S.mine=null;S.hover=null;S.canAny=true;ui();draw()});addBtn('Descartar',discard).disabled=!S.mine;
-  if(!TUT.on&&S.rr>0&&!S.mine&&!S.draft.some(t=>t.by)&&S.deck.length>=3){const b=addBtn(`Trocar peças (${S.rr}) · −${RRC()}♥`,reroll);b.disabled=S.hp<=RRC();b.title=`Devolve as 3 peças ao monte e compra 3 novas. Custa ${RRC()} de vida do castelo.`}
+  if(!TUT.on&&S.rr>0&&!S.mine&&!S.draft.some(t=>t.by)&&S.deck.length>=3){const b=addBtn(`Trocar peças (${S.rr}) · −${RRC()}❤`,reroll);b.disabled=S.hp<=RRC();b.title=`Devolve as 3 peças ao monte e compra 3 novas. Custa ${RRC()} de vida do castelo.`}
   if(S.undo)addBtn('Desfazer',undo);
   showPreview();
  }else if(S.phase==='ready'){
@@ -1045,13 +1061,13 @@ function ui0(){
   sub.textContent=Object.entries(cnt).map(([k,v])=>k==='chefe'?'Senhor da guerra (armadura 5)':`${v} ${EN[k].n.toLowerCase()}${el[k]?` (${el[k]} de elite)`:''}`).join(', ')+`. Vida ×${fmt(S.hpMult)}${S.smart?` · ${Math.round(S.smart*100)}% mais espertos: desviam das suas tropas`:''}. Elites têm coroa, 2,2× a vida e mais armadura. A linha tracejada é o caminho mais curto; cada inimigo pode escolher outro.`;
   addBtn('Defender!',()=>{if(!S.tr)startWave()},'go');if(S.undo)addBtn('Desfazer',undo);
  }else if(S.phase==='wave'){msg.textContent=`Onda ${S.round} em andamento`;sub.textContent=`${S.enemies.length+S.queue.length} inimigos restantes`;
-  const safe=waveSafe();const sb=addBtn(S.auto>1&&S.speed===1?'Acelerando o fim da onda':safe?`Acelerar ${S.speed}×`:'Acelerar (só com a onda garantida)',()=>{if(!waveSafe())return;S.speed=S.speed===1?2:S.speed===2?4:1;ui()});sb.disabled=!safe;sb.id='bSpd'}
+  const sb=addBtn(`Velocidade ${S.speed}x`,()=>{S.speed=S.speed===1?2:S.speed===2?4:1;ui()});sb.id='bSpd';sb.title='Velocidade: 1x, 2x ou 4x';if(S.speed>1)sb.classList.add('on')}
  else if(S.phase==='between'){msg.textContent='Onda vencida!';sub.textContent=''}
  if(bossRound()&&!S.bossKilled&&S.phase!=='wave'&&!S.ev)$('msg').textContent='♛ Onda do chefe: ele vem pelo portão marcado';$('sub').hidden=S.phase!=='wave';$('bEv').textContent=S.ev?'Voltar ao meu reino':'Reino inimigo';$('bEv').classList.toggle('go',!!S.ev);if(S.ev)evText();{const v=inv(),bx=$('bonus');bx.innerHTML='';let pz=$('prz');if(!pz){pz=document.createElement('div');pz.id='prz';pz.className='papiro';document.body.appendChild(pz);document.addEventListener('pointerdown',e=>{const q=$('prz');if(q&&!q.hidden&&!q.contains(e.target)&&!e.target.closest('#bPrz')){S&&(S.przOpen=0);q.hidden=true}},true)}pz.innerHTML='';
  const can=S.mode==='journey'&&(S.phase==='draft'||S.phase==='ready');
- if(!can){pz.hidden=true;S.przOpen=0}else{
-  const n=(v.extra||0)+(v.steal||0)+(v.heal||0)+(v.chest||0)+(v.pack||0);const tb=document.createElement('button');tb.id='bPrz';tb.className=n?'go':'';tb.innerHTML=`🎁 Prêmios${n?` <b class="cnt">${n}</b>`:''}`;tb.onclick=()=>{S.przOpen=!S.przOpen;S.chestOpen=0;ui()};bx.appendChild(tb);
-  const box=pz,h=document.createElement('b');h.textContent='Prêmios';box.appendChild(h);
+ if(!can){pz.hidden=true;S.przOpen=0;const q=$('bPrz');if(q)q.hidden=!(S.mode==='journey'&&S.phase==='wave');if(q&&!q.hidden)q.onclick=null}else{
+  let tb=$('bPrz');if(!tb){tb=document.createElement('button');tb.id='bPrz';document.body.appendChild(tb)}tb.hidden=false;const nb=(v.extra||0)+(v.steal||0)+(v.heal||0);tb.className=v.chest?'has':'';tb.title='Baús e prêmios';tb.innerHTML=`<span class="ic">🧰</span><b class="cnt">${v.chest}/${CHESTMAX}</b>${nb?`<i class="nb">+${nb}</i>`:''}`;tb.onclick=()=>{S.przOpen=!S.przOpen;S.chestOpen=0;ui()};
+  const box=pz,h=document.createElement('b');h.textContent='Baús e prêmios';box.appendChild(h);
   const mk=(k,label,ok)=>{if(!v[k])return;const b=document.createElement('button');b.textContent=`${label} ×${v[k]}`;b.disabled=!ok;b.onclick=()=>{S.przOpen=0;useBonus(k)};box.appendChild(b)};
   mk('extra',S.extraPick?'+1 peça ativa':'+1 peça',S.phase==='draft'&&!S.extraPick&&S.draft.filter(t=>!t.by).length>=3);
   mk('steal','Destruir peça',S.ehist.length>0);mk('heal','+10 vida',true);
@@ -1059,11 +1075,9 @@ function ui0(){
     opt('extra','+1 peça',S.phase==='draft'&&!S.extraPick&&S.draft.filter(t=>!t.by).length>=3);opt('steal','Destruir peça inimiga',S.ehist.length>0);opt('heal','+10 vida',true);
     const c=document.createElement('button');c.textContent='Voltar';c.onclick=()=>{S.chestOpen=0;ui()};box.appendChild(c)}
    else{const b=document.createElement('button');b.className='go';b.textContent=`Abrir baú ×${v.chest}`;b.onclick=()=>{S.chestOpen=1;ui()};box.appendChild(b)}}
-  if(v.pack){const b=document.createElement('button');b.className='go';b.textContent=`Abrir pacote ×${v.pack}`;b.onclick=()=>{S.przOpen=0;openPack()};box.appendChild(b)}
-  {const b=document.createElement('button');b.textContent=`Comprar pacote · ${PACKP} 🪙`;b.disabled=!(v.coin>=PACKP&&(v.pack||0)<PACKMAX);b.title='Pacote com 3 peças especiais para escolher uma';b.onclick=()=>{buyPack()};box.appendChild(b)}
   const pr=chestPrice(),cb=document.createElement('button');cb.textContent=`Comprar baú · ${pr} 🪙`;cb.disabled=!(v.coin>=pr&&v.chest<CHESTMAX);cb.title=`Você tem ${v.coin} 🪙`;cb.onclick=()=>{buyChest()};box.appendChild(cb);
-  const ct=document.createElement('small');ct.textContent=`Você tem ${v.coin} 🪙 · elite = 1, chefe = 5`;box.appendChild(ct);
-  pz.hidden=!S.przOpen;if(S.przOpen){requestAnimationFrame(()=>{const r=tb.getBoundingClientRect(),w=pz.offsetWidth,hgt=pz.offsetHeight;pz.style.left=Math.max(20,Math.min(innerWidth-w-20,r.left+r.width/2-w/2))+'px';pz.style.top=Math.max(14,r.top-hgt-18)+'px'})}}}
+  const ct=document.createElement('small');ct.textContent=`Você tem ${v.coin} 🪙 · elite = 1, chefe = 5 · pacotes no início de cada capítulo`;box.appendChild(ct);
+  pz.hidden=!S.przOpen;if(S.przOpen){requestAnimationFrame(()=>{const r=tb.getBoundingClientRect(),w=pz.offsetWidth,hgt=pz.offsetHeight;pz.style.left=Math.min(innerWidth-w-10,r.right+12)+'px';pz.style.top=Math.max(10,Math.min(innerHeight-hgt-10,r.top+r.height/2-hgt/2))+'px'})}}}
  $('rot').hidden=!(S.phase==='draft'&&S.mine);
  $('regs').innerHTML=regList();$('earmy').innerHTML=armyList();
  draw();drawEnemy();renderTut();
@@ -1139,14 +1153,14 @@ const PLOCK=matchMedia('(orientation:portrait) and (max-width:600px) and (pointe
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
  const paused=!$('ov').hidden||PLOCK.matches;if(S&&S.phase==='wave'&&!paused){autoSpeed();for(let i=0;i<Math.max(S.speed,S.auto||1);i++){step(dt);if(S.phase!=='wave')break}
   $('sHp').textContent=`${Math.max(0,Math.round(S.hp))}/${S.maxhp}`;$('hpI').style.width=Math.max(0,S.hp/S.maxhp*100)+'%';
-  if(S.phase==='wave'){$('sub').textContent=`${S.enemies.length+S.queue.length} inimigos restantes`;const sb=$('bSpd');if(sb&&sb.disabled===waveSafe())ui()}draw()}
+  if(S.phase==='wave'){$('sub').textContent=`${S.enemies.length+S.queue.length} inimigos restantes`;}draw()}
  if(S&&S.eAnim){S.eAnim.t+=dt;if(S.eAnim.t>2.4)$('epop').classList.add('fade');if(S.eAnim.t>2.8){stopEAnim();drawEnemy()}else drawEnemy()}
  if(S&&S.phase!=='wave'&&!S.eAnim&&now-(loop.li||0)>33){loop.li=now;draw()}
  if(DROP.length||SHK.x||(S&&S.tr)){stepDrop(dt);if(!DROP.length){SHK.x=SHK.y=0}if(S&&S.phase!=='wave')draw()}
  if(S&&S.phase!=='wave'&&S.fx.length){S.fx.forEach(f=>f.t-=dt);S.fx=S.fx.filter(f=>f.t>0);draw()}
  requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-window.__rw={reroll,LV,waveSpec,expected,statsWith,predictEnemy,eStats,EN,T,slowF,P,get cs(){return cs},V,nextDraft,BAL,victory,defeat,J,inv,get S(){return S},newGame,selectCard,canPlace,placeAt,discard,startWave,step,regions,flow,open,trace,dangerMap,cellsFor,allOpen,buyPack,openPack,choosePack,packOffer,curseOf,applyCurse,gates};
+window.__rw={reroll,LV,waveSpec,expected,statsWith,predictEnemy,eStats,EN,T,slowF,P,get cs(){return cs},V,nextDraft,BAL,victory,defeat,J,inv,get S(){return S},newGame,selectCard,canPlace,placeAt,discard,startWave,step,regions,flow,open,trace,dangerMap,cellsFor,allOpen,addSpecial,PACKP,openPack,choosePack,packOffer,curseOf,applyCurse,gates};
 size();
 startMenu();
 }
@@ -1220,6 +1234,17 @@ body.land #hud button{z-index:12!important}
 #rotLock .papiro{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 28px!important;text-align:center;width:min(300px,calc(100% - 48px));font-size:15px}
 #rotLock .ph{font-size:56px;animation:rotP 2.2s ease-in-out infinite}#rotLock b{font-size:20px}}
 @keyframes rotP{0%,25%{transform:rotate(0)}50%,85%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+
+#bPrz{position:fixed;left:12px;top:calc(var(--hudb,70px) + 62px);z-index:3;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:21px;display:flex;align-items:center;justify-content:center}
+#bPrz[hidden]{display:none}
+#bPrz .cnt{position:absolute;right:-12px;top:-6px;min-width:0;height:18px;padding:0 5px;border-radius:9px;background:#a3321f;color:#fff;font-size:11px;line-height:18px;font-weight:800;margin:0}
+#bPrz:not(.has) .cnt{background:#6e5a40}
+#bPrz .nb{position:absolute;right:-8px;bottom:-4px;font-style:normal;font-size:10px;background:#2f6b2a;color:#fff;border-radius:8px;padding:0 4px;line-height:15px}
+#bPrz.has{box-shadow:0 0 0 3px #f5c518,0 0 14px rgba(245,197,24,.6)}
+body.land #bPrz{left:8px;top:274px;width:40px;height:40px;font-size:18px}
+#bSpd.on{background:linear-gradient(#ffe07a,#e9a92a)!important}
+.shopc{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;font-size:14px}
+body.land #nxw{left:62px!important}
 </style>
 <script>if('serviceWorker' in navigator){let rl=0;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{}))}</script></body>
 </html>
