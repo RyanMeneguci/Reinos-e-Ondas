@@ -827,7 +827,7 @@ function drawEK(g,w){const a=S.eAnim,cells=a?a.cells:[],t=a?a.t:9,s=w/N;
  if(p>0)cells.forEach(([x,y],i)=>{const k=1.7-.7*e,cx=(x+.5)*s,cy=(y+.5)*s,z=s*k;g.globalAlpha=e;tileCell(g,saved[i],cx-z/2,cy-z/2,z);g.globalAlpha=1});
  const pulse=.5+.5*Math.sin(t*9);g.strokeStyle=`rgba(255,80,60,${.5+.5*pulse})`;g.lineWidth=3;cells.forEach(([x,y])=>g.strokeRect(x*s+1.5,y*s+1.5,s-3,s-3))}
 function drawEnemy(){if(!S)return;drawEK(ectx,ecv.clientWidth);if(S.eAnim&&!$('epop').hidden){const c=$('pcv');drawEK(c.getContext('2d'),c.clientWidth)}}
-function startEAnim(cells,tile){if(!cells.length||!S)return;S.tr={t:0,cells:cells.map(([a,b])=>(b+1)*G+a+1)};S.evAuto=1;
+function startEAnim(cells,tile){if(!cells.length||!S)return;S.tr={t:-1.2,cells:cells.map(([a,b])=>(b+1)*G+a+1)};S.evAuto=1;
  $('status').classList.remove('quiet');S.evMsg='O inimigo pegou '+tile.h.map(h=>T[h.t].n+(h.cr?' '+'♛'.repeat(h.cr):'')).join(' + ');$('msg').textContent='O inimigo pegou '+tile.h.map(h=>T[h.t].n+(h.cr?' '+'♛'.repeat(h.cr):'')).join(' + ');$('sub').hidden=true;nextPanel();draw();return;
  const pop=$('epop');pop.hidden=false;
  $('ptx').textContent='Pegou '+tile.h.map(h=>T[h.t].n+(h.cr?' '+'♛'.repeat(h.cr):'')).join(' + ');
