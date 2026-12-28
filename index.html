@@ -1215,5 +1215,5 @@ body.land #hud button{z-index:12!important}
 .pkc .nm{font-size:14px}.pkc .r{color:#a3180f;font-size:12px}
 #info .spi{font-size:40px;width:64px;text-align:center;flex:none}
 </style>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>
+<script>if('serviceWorker' in navigator){let rl=0;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{}))}</script></body>
 </html>
