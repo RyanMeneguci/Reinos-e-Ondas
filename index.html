@@ -369,7 +369,7 @@ const SND=(()=>{let ac=null,mg,sg,mug,mode=(save.snd??0);const last={};
  return{play,init,cycle(){mode=(mode+1)%3;save.snd=mode;persist();init();apply();btn()},btn}})();
 const DROP=[];const SHK={x:0,y:0};
 function dropDy(q){for(const d of DROP)if(!!d.e===!!S.ev&&d.cells.includes(q)){const t=d.t;if(t<0)return{dy:-IK.W*.9,al:0};if(t<.26){const p=t/.26;return{dy:-IK.W*.9*(1-p)*(1-p),al:Math.min(1,.3+p*1.4)}}const u=t-.26;return{dy:IK.W*.07*Math.exp(-u*8)*Math.cos(u*26),al:1}}return null}
-function stepDrop(dt){if(S&&S.tr){const r=S.tr;r.t+=dt;
+function stepDrop(dt){document.body.classList.toggle('busy',!!(S&&S.tr));if(S&&S.tr){const r=S.tr;r.t+=dt;
   if(r.t>=.35&&!r.a){r.a=1;S.ev=true;S.efoc=null;$('bEv').classList.add('go');DROP.push({cells:r.cells,t:-.3,e:1});SND.play('thud',.55);nextPanel();uiPost()}
   if(r.t>=3.05&&!r.b){r.b=1;S.ev=false;S.evAuto=0;$('bEv').classList.remove('go');ui()}
   if(r.t>=3.4)S.tr=null}for(const d of DROP)d.t+=dt;for(let i=DROP.length-1;i>=0;i--)if(DROP[i].t>.95)DROP.splice(i,1);
@@ -592,7 +592,7 @@ function nextDraft(){
 function reroll(){SND.play('coin');if(S.phase!=='draft'||S.mine||!(S.rr>0)||S.deck.length<3||S.draft.some(t=>t.by)||S.hp<=RRC())return;S.rr--;S.undo=null;S.hp-=RRC();S.fx.push({k:'float',txt:`−${RRC()} de vida`,x:C+.5,y:C+.2,t:1.4});
  const old=S.draft;S.draft=S.deck.splice(0,3).sort((a,b)=>a.num-b.num);S.draft.forEach(t=>t.by=null);
  old.forEach(t=>S.deck.splice(Math.random()*(S.deck.length+1)|0,0,{num:t.num,h:t.h}));S.hover=null;RR.t=0;ui()}
-function selectCard(i){if(S.tr){S.tr=null;S.evAuto=0;if(S.ev){S.ev=false;$('bEv').classList.remove('go')}}const t=S.draft[i];if(S.phase!=='draft'||t.by)return;S.mine=S.mine===t?null:t;S.canAny=S.mine?anyPlace(S.mine):true;if(S.mine)tutEv('select');ui()}
+function selectCard(i){if(S.tr)return;const t=S.draft[i];if(S.phase!=='draft'||t.by)return;S.mine=S.mine===t?null:t;S.canAny=S.mine?anyPlace(S.mine):true;if(S.mine)tutEv('select');ui()}
 function rotate(){if(S&&S.phase==='draft'&&S.mine){S.rot=(S.rot+1)%4;showPreview();draw()}}
 function snap(){return{ehist:S.ehist.map(p=>p.map(c=>c.slice())),grid:clone(S.grid),eg:clone(S.eg),deck:S.deck.slice(),draft:S.draft.map(t=>({num:t.num,h:t.h})),hp:S.hp,maxhp:S.maxhp,setup:S.setup,mine:S.mine.num,rot:S.rot,extraPick:S.extraPick}}
 function placeAt(x,y){
@@ -640,7 +640,7 @@ function autoSpeed(){const pv=S.auto;S.auto=(!S.queue.length&&S.enemies.length&&
 
 const EDESC={soldado:'O básico. Sem armadura.',cavaleiro:'Rápido, com armadura leve.',batedor:'Muito rápido e frágil. Desvia das suas tropas.',ogro:'Lento e muito forte, armadura pesada. Use lanceiros ou veneno.',espectro:'Voa por cima de muros e lagos. Imune ao veneno.',nomade:'Não fica lento no deserto. Desvia das tropas.',chefe:'O chefe: vida e armadura enormes. Vem pelo portão marcado.'};
 const EICO={};function enemyIcon(t){if(EICO[t])return EICO[t];const sp=SPRT[t]&&SPRT[t].f;if(!sp||!sp.ok)return '';const c=document.createElement('canvas');c.width=sp.w;c.height=sp.h;c.getContext('2d').drawImage(sp.img,0,0,sp.w,sp.h,0,0,sp.w,sp.h);return EICO[t]=c.toDataURL()}
-function bestiary(){const from=t=>Object.keys(ETER).find(k=>ETER[k]===t);
+function bestiary(){setTimeout(()=>{if(S)$('ov').dataset.src='best'},0);const from=t=>Object.keys(ETER).find(k=>ETER[k]===t);
  overlay(`<h2>Inimigos</h2><p class="note" style="margin:0 0 8px">❤ vida · 🥾 velocidade · 🛡 armadura · 🏰 dano no castelo</p><div class="best">`+Object.keys(EN).map(t=>{const E=EN[t],k=from(t);return `<div class="be"><img src="${enemyIcon(t)}" alt=""><div><b>${E.n}</b><span>${EDESC[t]}</span><span class="ch"><i title="Vida">❤ ${E.hp}</i><i title="Velocidade">🥾 ${fmt(E.sp)}</i><i title="Armadura">🛡 ${E.armor}</i><i title="Dano no castelo">🏰 −${E.dmg}</i>${k?`<i class="fr"><img src="assets/top_${k}.webp" alt="">vem de ${T[k].n.toLowerCase()}</i>`:''}</span></div></div>`}).join('')+`</div><p class="note">♛ Elite: 2,2× a vida, +2 de armadura, +1 de dano no castelo. Vale 1 🪙 (o chefe vale 5 🪙).</p><button class="go" data-close style="width:100%">Voltar ao jogo</button>`)}
 function gatePlan(){const gs=gates();if(!gs.length)return null;let f;try{f=flow()}catch(e){return null}
  const op=open(f),key=p=>gs.findIndex(g=>g.x===p.x&&g.y===p.y),ord=[...op].sort((a,b)=>key(a)-key(b));if(!ord.length)return null;
@@ -667,7 +667,7 @@ function showSummary(){const W=S.ws;if(!W)return;let p=$('sumy');if(!p){p=docume
  const k=Object.values(W.kill).reduce((a,b)=>a+b,0),l=Object.values(W.leak).reduce((a,b)=>a+b,0),d=Object.entries(W.dmg).sort((a,b)=>b[1]-a[1]),tot=d.reduce((a,b)=>a+b[1],0)||1;
  p.innerHTML=`<b>Onda ${S.round} vencida!</b><div class="sr">⚔ ${k} abatido${k===1?'':'s'}${l?` · <span class="bad">${l} passou${l>1?'ram':''} (−${W.lost}♥)</span>`:' · ninguém passou'}${S.wcoin?` · <b style="display:inline;font-size:13px">+${S.wcoin} 🪙</b>`:''}</div>`+d.slice(0,4).map(([s,v])=>`<div class="bar"><span>${SRCN[s]||s}</span><i style="width:${Math.round(v/tot*100)}%"></i><em>${Math.round(v/tot*100)}%</em></div>`).join('');
  S.lastSum=1;const sb=$('bSum');if(sb){sb.hidden=false;sb.classList.remove('new');void sb.offsetWidth;sb.classList.add('new')}}
-function startWave(){if(S.phase!=='ready')return;S.speed=1;S.auto=1;S.ws={dmg:{},kill:{},leak:{},lost:0};S.wcoin=0;S.undo=null;S.last=null;S.danger=dangerMap();S.phase='wave';S.spawnT=0;S.gi=0;SND.play(bossRound()?'bosshorn':'horn');S.enemies=[];S.proj=[];S.focus=null;tutEv('wave');ui()}
+function startWave(){if(S&&S.tr)return;if(S.phase!=='ready')return;S.speed=1;S.auto=1;S.ws={dmg:{},kill:{},leak:{},lost:0};S.wcoin=0;S.undo=null;S.last=null;S.danger=dangerMap();S.phase='wave';S.spawnT=0;S.gi=0;SND.play(bossRound()?'bosshorn':'horn');S.enemies=[];S.proj=[];S.focus=null;tutEv('wave');ui()}
 const bossGateIdx=()=>{const n=S.lv.gates.length;return (S.li*7+3)%n};
 const bossRound=()=>S&&S.mode!=='tutorial'&&S.round===S.lv.rounds;
 function pickGate(sp,type){const gs=gates();const key=p=>gs.findIndex(g=>g.x===p.x&&g.y===p.y);
@@ -766,7 +766,7 @@ function step(dt){
   if(p.e.hp<=0){p.done=1;continue}if(d<=mv){hit(p.e,p.dmg,p.cas?'castelo':p.src);p.done=1}else{p.x+=dx/d*mv;p.y+=dy/d*mv}}
  S.proj=S.proj.filter(p=>!p.done);
  for(const e of S.enemies)if(e.hp<=0&&e.type==='chefe'&&!e.reached&&!S.bossKilled){S.bossKilled=1;S.fx.push({k:'float',txt:'Chefe derrotado!',x:e.x,y:e.y,t:1.6})}
- for(const e of S.enemies)if(e.hp<=0&&!e.reached){if(S.mode==='journey'&&(e.elite||e.type==='chefe')){const c=e.type==='chefe'?5:1;inv().coin+=c;S.wcoin=(S.wcoin||0)+c;S.fx.push({k:'float',txt:`+${c} 🪙`,x:e.x-.5,y:e.y-.9,t:1.2})}if(S.ws)S.ws.kill[e.type]=(S.ws.kill[e.type]||0)+1;if(e.elite||e.type==='chefe'||e.type==='ogro')S.fx.push({k:'pop',x:e.x,y:e.y,big:e.type==='chefe'?1.8:e.elite?1.2:1,t:.55})}
+ for(const e of S.enemies)if(e.hp<=0&&!e.reached){if(S.mode==='journey'&&(e.elite||e.type==='chefe')){const c=e.type==='chefe'?5:1;inv().coin+=c;S.wcoin=(S.wcoin||0)+c;const sc=$('sCoin');if(sc){sc.textContent=inv().coin;const st=$('stCoin');st.classList.remove('bump');void st.offsetWidth;st.classList.add('bump')}S.fx.push({k:'float',txt:`+${c} 🪙`,x:e.x-.5,y:e.y-.9,t:1.2})}if(S.ws)S.ws.kill[e.type]=(S.ws.kill[e.type]||0)+1;if(e.elite||e.type==='chefe'||e.type==='ogro')S.fx.push({k:'pop',x:e.x,y:e.y,big:e.type==='chefe'?1.8:e.elite?1.2:1,t:.55})}
  if(S.enemies.some(e=>e.hp<=0&&!e.reached))SND.play('die');
  S.enemies=S.enemies.filter(e=>e.hp>0);
  S.fx.forEach(f=>f.t-=dt);S.fx=S.fx.filter(f=>f.t>0);
@@ -994,7 +994,7 @@ function ui0(){
   const safe=waveSafe();const sb=addBtn(S.auto>1&&S.speed===1?'Acelerando o fim da onda':safe?`Acelerar ${S.speed}×`:'Acelerar (só com a onda garantida)',()=>{if(!waveSafe())return;S.speed=S.speed===1?2:S.speed===2?4:1;ui()});sb.disabled=!safe;sb.id='bSpd'}
  else if(S.phase==='between'){msg.textContent='Onda vencida!';sub.textContent=''}
  if(bossRound()&&!S.bossKilled&&S.phase!=='wave'&&!S.ev)$('msg').textContent='♛ Onda do chefe: ele vem pelo portão marcado';$('sub').hidden=S.phase!=='wave';$('bEv').textContent=S.ev?'Voltar ao meu reino':'Reino inimigo';$('bEv').classList.toggle('go',!!S.ev);if(S.ev)evText();{const v=inv(),bx=$('bonus');bx.innerHTML='';let pz=$('prz');if(!pz){pz=document.createElement('div');pz.id='prz';pz.className='papiro';document.body.appendChild(pz);document.addEventListener('pointerdown',e=>{const q=$('prz');if(q&&!q.hidden&&!q.contains(e.target)&&!e.target.closest('#bPrz')){S&&(S.przOpen=0);q.hidden=true}},true)}pz.innerHTML='';
- const can=S.mode==='journey'&&(S.phase==='draft'||S.phase==='ready')&&(v.extra||v.steal||v.heal||v.chest||v.coin>=chestPrice());
+ const can=S.mode==='journey'&&(S.phase==='draft'||S.phase==='ready');
  if(!can){pz.hidden=true;S.przOpen=0}else{
   const n=(v.extra||0)+(v.steal||0)+(v.heal||0)+(v.chest||0);const tb=document.createElement('button');tb.id='bPrz';tb.className=n?'go':'';tb.innerHTML=`🎁 Prêmios${n?` <b class="cnt">${n}</b>`:''}`;tb.onclick=()=>{S.przOpen=!S.przOpen;S.chestOpen=0;ui()};bx.appendChild(tb);
   const box=pz,h=document.createElement('b');h.textContent='Prêmios';box.appendChild(h);
@@ -1016,11 +1016,12 @@ function showPreview(){const bp=$('bPut');if(bp)bp.disabled=!(S.mine&&S.hover&&c
  if(!canPlace(S.mine,x,y,S.rot)){el.innerHTML='<div>Não cabe aqui: precisa encostar no castelo ou em terreno igual, sem fechar o caminho de nenhum portão.</div>';return}
  el.innerHTML=preview(x,y,S.rot).map(p=>`<div><i class="sw" style="background:${T[p.t].c}"></i> ${esc(p.txt)}${p.was&&T[p.t].atk?` <b>(antes ×${fmt(p.was)})</b>`:''}</div>`).join('')}
 function addBtn(t,f,cls){const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=f;$('acts').appendChild(b);return b}
-function overlay(h){$('ovIn').innerHTML=h;$('ov').hidden=false;const bt=$('bTut');if(bt)bt.onclick=()=>newGame(0,true,'tutorial');const q=x=>$('ovIn').querySelector(x);if(q('[data-go]'))q('[data-go]').onclick=playJourney;if(q('[data-close]'))q('[data-close]').onclick=()=>{$('ov').hidden=true};if(q('[data-new]'))q('[data-new]').onclick=ev=>{const b=ev.currentTarget;if(b.dataset.sure)return newJourney();b.dataset.sure=1;b.textContent='Tem certeza? Você perde todo o progresso. Toque de novo';b.style.borderColor='var(--red)'};$('ovIn').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>newGame(+b.dataset.l))}
+$('ov').addEventListener('pointerdown',ev=>{const o=$('ov');if(ev.target===o&&o.dataset.src){o.hidden=true;ev.preventDefault();ev.stopPropagation()}});
+function overlay(h){$('ovIn').innerHTML=h;$('ov').hidden=false;$('ov').dataset.src='';const bt=$('bTut');if(bt)bt.onclick=()=>newGame(0,true,'tutorial');const q=x=>$('ovIn').querySelector(x);if(q('[data-go]'))q('[data-go]').onclick=playJourney;if(q('[data-close]'))q('[data-close]').onclick=()=>{$('ov').hidden=true};if(q('[data-new]'))q('[data-new]').onclick=ev=>{const b=ev.currentTarget;if(b.dataset.sure)return newJourney();b.dataset.sure=1;b.textContent='Tem certeza? Você perde todo o progresso. Toque de novo';b.style.borderColor='var(--red)'};$('ovIn').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>newGame(+b.dataset.l))}
 $('leg').innerHTML=TK.map(t=>`<div><i class="sw" style="background:${T[t].c}"></i> <b>${T[t].n}</b>: ${T[t].unit}</div>`).join('');
 
-$('bHelp').onclick=()=>{overlay(`<h2>Como jogar</h2>${HOW}${guiaHTML()}<button id="bBest" style="width:100%;margin:10px 0 0">Ver os inimigos</button><button class="go" id="bTut" style="width:100%">Jogar o tutorial</button><button style="width:100%;margin-top:8px" onclick="document.getElementById('ov').hidden=true">Voltar ao jogo</button>`);$('bBest').onclick=bestiary};
-$('bLv').onclick=()=>overlay(`<h2>Jornada</h2>${journeyView()}${S&&S.phase!=='over'?'<button style="width:100%;margin-top:8px" data-close>Voltar ao jogo</button>':''}<p class="note">Jogar o nível começa a partida atual de novo.</p>`);
+$('bHelp').onclick=()=>{if(!$('ov').hidden&&$('ov').dataset.src==='help'){$('ov').hidden=true;return}overlay(`<h2>Como jogar</h2>${HOW}${guiaHTML()}<button id="bBest" style="width:100%;margin:10px 0 0">Ver os inimigos</button><button class="go" id="bTut" style="width:100%">Jogar o tutorial</button><button style="width:100%;margin-top:8px" onclick="document.getElementById('ov').hidden=true">Voltar ao jogo</button>`);$('ov').dataset.src='help';$('bBest').onclick=bestiary};
+$('bLv').onclick=()=>{if(!$('ov').hidden&&$('ov').dataset.src==='lv'){$('ov').hidden=true;return}overlay(`<h2>Jornada</h2>${journeyView()}${S&&S.phase!=='over'?'<button style="width:100%;margin-top:8px" data-close>Voltar ao jogo</button>':''}<p class="note">Jogar o nível começa a partida atual de novo.</p>`);$('ov').dataset.src=S&&S.phase!=='over'?'lv':''};
 $('rot').onclick=rotate;$('bSnd').onclick=()=>SND.cycle();SND.btn();document.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.id!=='bSnd')SND.play('click')});$('bSum').onclick=openSummary;$('bEv').onclick=toggleEv;$('zin').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,V.z*1.35);$('zout').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,V.z/1.35);$('zre').onclick=()=>{V.z=1;V.px=V.py=0;view();draw()};
 
 
@@ -1043,7 +1044,7 @@ function cellAt(ev){const r=cv.getBoundingClientRect(),sx=(ev.clientX-r.left)*cv
 function focusAt(c){const k=c&&S.grid[c[1]][c[0]];const f=k&&k.reg||null;if(f!==S.focus){S.focus=f;draw()}}
 const placing=()=>S&&S.phase==='draft'&&S.mine;
 let lastTapT=0,lastTapX=0,lastTapY=0;
-function tapAt(ev){{const now=performance.now(),dbl=now-lastTapT<320&&Math.hypot(ev.clientX-lastTapX,ev.clientY-lastTapY)<40;lastTapT=now;lastTapX=ev.clientX;lastTapY=ev.clientY;if(dbl&&(!S||!(S.phase==='draft'&&S.mine&&!S.ev)||!cellAt(ev))){lastTapT=0;V.z=1;V.px=V.py=0;view();draw();return}}if(S&&S.ev){evAt(cellAt(ev));if(ev.pointerType!=='mouse')hoverTip(S.efoc?eTip(S.efoc):'',ev);return}if(!S||ev.button===2)return;const c=cellAt(ev);if(!c)return;if(ev.pointerType!=='mouse'&&!S.touch){S.touch=1;ui()}
+function tapAt(ev){if(S&&S.tr)return;{const now=performance.now(),dbl=now-lastTapT<320&&Math.hypot(ev.clientX-lastTapX,ev.clientY-lastTapY)<40;lastTapT=now;lastTapX=ev.clientX;lastTapY=ev.clientY;if(dbl&&(!S||!(S.phase==='draft'&&S.mine&&!S.ev)||!cellAt(ev))){lastTapT=0;V.z=1;V.px=V.py=0;view();draw();return}}if(S&&S.ev){evAt(cellAt(ev));if(ev.pointerType!=='mouse')hoverTip(S.efoc?eTip(S.efoc):'',ev);return}if(!S||ev.button===2)return;const c=cellAt(ev);if(!c)return;if(ev.pointerType!=='mouse'&&!S.touch){S.touch=1;ui()}
  if(placing()){
   if(ev.pointerType==='mouse'){S.hover=c;if(!placeAt(...c)){showPreview();draw()}}
   else if(S.hover&&S.hover[0]===c[0]&&S.hover[1]===c[1])placeAt(...c);
@@ -1051,14 +1052,14 @@ function tapAt(ev){{const now=performance.now(),dbl=now-lastTapT<320&&Math.hypot
  else{focusAt(c);if(ev.pointerType!=='mouse')hoverTip(S.focus?regTip(S.focus):'',ev)}}
 const ptrs=new Map();let drag=null,pinch=null;
 const loc=ev=>{const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.clientWidth/r.width,(ev.clientY-r.top)*cv.clientHeight/r.height]};
-cv.addEventListener('pointerdown',ev=>{if(ev.button===2)return;cv.setPointerCapture?.(ev.pointerId);ptrs.set(ev.pointerId,loc(ev));
+cv.addEventListener('pointerdown',ev=>{if(ev.button===2)return;if(ev.pointerType==='mouse')ev.preventDefault();window.getSelection?.().removeAllRanges();cv.setPointerCapture?.(ev.pointerId);ptrs.set(ev.pointerId,loc(ev));
  if(ptrs.size===1)drag={s:loc(ev),px:V.px,py:V.py,moved:false};
  else if(ptrs.size===2){const[p,q]=[...ptrs.values()];pinch={d:Math.hypot(p[0]-q[0],p[1]-q[1])||1,z:V.z,m:[(p[0]+q[0])/2,(p[1]+q[1])/2]};if(drag)drag.moved=true}});
 cv.addEventListener('pointermove',ev=>{
  if(ptrs.has(ev.pointerId)){ptrs.set(ev.pointerId,loc(ev));
   if(pinch&&ptrs.size>=2){const[p,q]=[...ptrs.values()],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];V.px+=m[0]-pinch.m[0];V.py+=m[1]-pinch.m[1];pinch.m=m;view();zoomAt(m[0],m[1],pinch.z*Math.hypot(p[0]-q[0],p[1]-q[1])/pinch.d);return}
-  if(drag){const[x,y]=loc(ev),dx=x-drag.s[0],dy=y-drag.s[1];if(!drag.moved&&Math.hypot(dx,dy)>8)drag.moved=true;
-   if(drag.moved){V.px=drag.px+dx;V.py=drag.py+dy;clampV();view();cv.style.cursor='grabbing';draw();return}}}
+  if(drag){const[x,y]=loc(ev),dx=x-drag.s[0],dy=y-drag.s[1];if(!drag.moved&&Math.hypot(dx,dy)>8){drag.moved=true;window.__lastDragMoved=performance.now()}
+   if(drag.moved){window.__lastDragMoved=performance.now();V.px=drag.px+dx;V.py=drag.py+dy;clampV();view();cv.style.cursor='grabbing';draw();return}}}
  if(!S||ev.pointerType!=='mouse'||drag)return;const c=cellAt(ev);if(S.ev){const r=c&&S.eregs.find(r=>r.cells.some(([a,b])=>a===c[0]&&b===c[1]));if(r!==S.efoc)evAt(c);hoverTip(S.efoc?eTip(S.efoc):'',ev);return}
  if(placing()){const same=S.hover&&c&&S.hover[0]===c[0]&&S.hover[1]===c[1];if(!same&&c){S.hover=c;showPreview();draw()}hoverTip(c?placeTip(...c):'',ev)}else{focusAt(c);hoverTip(S.focus?regTip(S.focus):'',ev)}});
 const endPtr=(ev,tap)=>{if(!ptrs.has(ev.pointerId))return;ptrs.delete(ev.pointerId);if(ptrs.size<2&&pinch){pinch=null;if(ptrs.size===1)drag={s:[...ptrs.values()][0],px:V.px,py:V.py,moved:true}}
@@ -1067,7 +1068,7 @@ cv.addEventListener('pointerup',ev=>endPtr(ev,true));cv.addEventListener('pointe
 cv.addEventListener('pointerleave',ev=>{if(ev.pointerType!=='mouse')return;hoverTip('');if(S&&!placing()&&!drag){S.focus=null;draw()}});
 cv.addEventListener('contextmenu',ev=>{ev.preventDefault();if(placing())rotate()});
 cv.addEventListener('wheel',ev=>{ev.preventDefault();const[x,y]=loc(ev);zoomAt(x,y,V.z*Math.exp(-ev.deltaY*(ev.ctrlKey?.01:.0015)))},{passive:false});
-cv.addEventListener('dblclick',ev=>{ev.preventDefault();V.z=1;V.px=V.py=0;view();draw()});
+cv.addEventListener('dblclick',ev=>{ev.preventDefault();if(window.__lastDragMoved&&performance.now()-window.__lastDragMoved<700)return;V.z=1;V.px=V.py=0;view();draw()});
 addEventListener('keydown',ev=>{if(ev.key==='r'||ev.key==='R')rotate()});
 {let lastT=0;const ro=new ResizeObserver(()=>{size();draw();drawEnemy()});ro.observe(cv);
  new ResizeObserver(()=>{const t=$('tray').offsetHeight;if(Math.abs(t-lastT)>30){lastT=t;size();draw()}}).observe($('tray'));}
@@ -1141,6 +1142,12 @@ body.land #hud .stat{font-size:0!important;display:flex;align-items:center;gap:4
 body.land #hud .stat b{font-size:13px!important}body.land #hud .stat .flags{font-size:10px!important}
 body.land #hud .stat::before{font-size:12px;color:#f0c674}
 body.land #hud .stat:has(#sLv)::before{content:'Nv'}body.land #hud .stat:has(#sRd)::before{content:'⚔'}body.land #hud .stat:has(#sDk)::before{content:'🂠';font-size:15px}body.land #hud .stat:has(#sCoin)::before{content:'🪙'}body.land #hud .stat:has(#sHp)::before{content:'❤';color:#ff6b5a}
+
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea{-webkit-user-select:text;user-select:text}
+#board{touch-action:none}
+body.busy #tray,body.busy #bonus,body.busy #prz{pointer-events:none;filter:saturate(.6) brightness(.85);transition:filter .2s}
+#stCoin.bump{animation:coinBump .5s}@keyframes coinBump{40%{transform:scale(1.25)}}
+body.land #hud button{z-index:12!important}
 </style>
 <script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body>
 </html>
