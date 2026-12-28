@@ -285,16 +285,16 @@ const LV=[
  {n:'Dois flancos',size:7,rounds:7,gates:[['N',1],['E',5]],str:.92,start:3},
  {n:'Cerco',size:7,rounds:8,gates:[['N',4],['W',1],['E',5]],str:1.33,start:3},
  {n:'Por todos os lados',size:7,rounds:9,gates:[['N',1],['E',1],['S',5],['W',5]],str:1.5,start:4},
- {n:'Terras largas',size:9,rounds:9,gates:[['N',2],['E',6],['S',6]],str:1.35,start:5},
- {n:'Quatro portões',size:9,rounds:10,gates:[['N',6],['E',2],['S',2],['W',6]],str:1.55,start:6},
- {n:'A grande horda',size:9,rounds:12,gates:[['N',4],['E',4],['S',4],['W',4]],str:1.9,start:6},
  {n:'A travessia',size:7,rounds:6,gates:[['N',3]],str:0.85,start:2,map:['#######','~=~~~=~','#######','#######','#######','#######','#######']},
  {n:'Margem leste',size:7,rounds:7,gates:[['N',1],['E',5]],str:1.5,start:3,map:['#####~#','#####=#','#####~#','#####~#','#####~#','#####~#','#####~#']},
  {n:'As duas pontes',size:7,rounds:8,gates:[['N',4],['W',1],['E',5]],str:1.5,start:3,map:['#######','#######','#######','#######','~=~~~=~','#######','#######']},
  {n:'Cercados pelo rio',size:7,rounds:9,gates:[['N',1],['E',1],['S',5],['W',5]],str:1.05,start:4,map:['#######','#######','#######','#######','~~=~~~=','#######','#######']},
- {n:'Templo esquecido',size:9,rounds:9,gates:[['N',2],['E',6],['S',6]],str:1.65,start:5,map:['..#####..','.#######.','####R####','##R######','#########','######R##','#########','.##R####.','..#####..']},
- {n:'A cruz de pedra',size:9,rounds:10,gates:[['N',6],['E',2],['S',2],['W',6]],str:1.25,start:6,map:['..#####..','..#####..','#########','##R###R##','#########','##R###R##','#########','..#####..','..#####..']},
- {n:'O coração das ruínas',size:9,rounds:12,gates:[['N',4],['E',4],['S',4],['W',4]],str:1.3,start:6,map:['...###...','..#####..','.###R###.','##R###R##','#########','##R###R##','.###R###.','..#####..','...###...']}
+ {n:'Templo esquecido',size:9,rounds:9,gates:[['N',2],['E',6],['S',6]],str:1.55,start:5,map:['..#####..','.#######.','####R####','##R######','#########','######R##','#########','.##R####.','..#####..']},
+ {n:'A cruz de pedra',size:9,rounds:10,gates:[['N',6],['E',2],['S',2],['W',6]],str:1.4,start:6,map:['..#####..','..#####..','#########','##R###R##','#########','##R###R##','#########','..#####..','..#####..']},
+ {n:'O coração das ruínas',size:9,rounds:12,gates:[['N',4],['E',4],['S',4],['W',4]],str:1.35,start:6,map:['...###...','..#####..','.###R###.','##R###R##','#########','##R###R##','.###R###.','..#####..','...###...']},
+ {n:'Terras largas',size:9,rounds:9,gates:[['N',2],['E',6],['S',6]],str:1.35,start:5},
+ {n:'Quatro portões',size:9,rounds:10,gates:[['N',6],['E',2],['S',2],['W',6]],str:1.45,start:6},
+ {n:'A grande horda',size:9,rounds:12,gates:[['N',4],['E',4],['S',4],['W',4]],str:1.7,start:6}
 ];
 let save={unlocked:1};
 try{save=JSON.parse(localStorage.getItem('reinos-ondas-3'))||save}catch(e){}
@@ -372,7 +372,7 @@ function dropDy(q){for(const d of DROP)if(!!d.e===!!S.ev&&d.cells.includes(q)){c
 function stepDrop(dt){document.body.classList.toggle('busy',!!(S&&S.tr));if(S&&S.tr){const r=S.tr;r.t+=dt;
   if(r.t>=.35&&!r.a){r.a=1;S.ev=true;S.efoc=null;$('bEv').classList.add('go');DROP.push({cells:r.cells,t:-.3,e:1});SND.play('thud',.55);nextPanel();uiPost()}
   if(r.t>=3.05&&!r.b){r.b=1;S.ev=false;S.evAuto=0;$('bEv').classList.remove('go');ui()}
-  if(r.t>=3.4)S.tr=null}for(const d of DROP)d.t+=dt;for(let i=DROP.length-1;i>=0;i--)if(DROP[i].t>.95)DROP.splice(i,1);
+  if(r.t>=3.4){S.tr=null;document.body.classList.remove('busy')}}for(const d of DROP)d.t+=dt;for(let i=DROP.length-1;i>=0;i--)if(DROP[i].t>.95)DROP.splice(i,1);
  let a=0;for(const d of DROP)if(d.t>.26)a=Math.max(a,Math.exp(-(d.t-.26)*7));const A=IK.W*.06*a,tt=performance.now()/1000;SHK.x=A*Math.sin(tt*71);SHK.y=A*.6*Math.cos(tt*53)}
 function drawDust(g){for(const d of DROP){if(d.t<.26||!!d.e!==!!S.ev)continue;const u=(d.t-.26)/.65;if(u>1)continue;
  for(const q of d.cells){const x=q%G,y=q/G|0,[cx,cy]=P((x+.5)*cs,(y+.5)*cs);
@@ -592,7 +592,7 @@ function nextDraft(){
 function reroll(){SND.play('coin');if(S.phase!=='draft'||S.mine||!(S.rr>0)||S.deck.length<3||S.draft.some(t=>t.by)||S.hp<=RRC())return;S.rr--;S.undo=null;S.hp-=RRC();S.fx.push({k:'float',txt:`−${RRC()} de vida`,x:C+.5,y:C+.2,t:1.4});
  const old=S.draft;S.draft=S.deck.splice(0,3).sort((a,b)=>a.num-b.num);S.draft.forEach(t=>t.by=null);
  old.forEach(t=>S.deck.splice(Math.random()*(S.deck.length+1)|0,0,{num:t.num,h:t.h}));S.hover=null;RR.t=0;ui()}
-function selectCard(i){if(S.tr)return;const t=S.draft[i];if(S.phase!=='draft'||t.by)return;S.mine=S.mine===t?null:t;S.canAny=S.mine?anyPlace(S.mine):true;if(S.mine)tutEv('select');ui()}
+function selectCard(i){const t=S.draft[i];if(S.phase!=='draft'||t.by)return;S.mine=S.mine===t?null:t;S.canAny=S.mine?anyPlace(S.mine):true;if(S.mine)tutEv('select');ui()}
 function rotate(){if(S&&S.phase==='draft'&&S.mine){S.rot=(S.rot+1)%4;showPreview();draw()}}
 function snap(){return{ehist:S.ehist.map(p=>p.map(c=>c.slice())),grid:clone(S.grid),eg:clone(S.eg),deck:S.deck.slice(),draft:S.draft.map(t=>({num:t.num,h:t.h})),hp:S.hp,maxhp:S.maxhp,setup:S.setup,mine:S.mine.num,rot:S.rot,extraPick:S.extraPick}}
 function placeAt(x,y){
@@ -667,7 +667,7 @@ function showSummary(){const W=S.ws;if(!W)return;let p=$('sumy');if(!p){p=docume
  const k=Object.values(W.kill).reduce((a,b)=>a+b,0),l=Object.values(W.leak).reduce((a,b)=>a+b,0),d=Object.entries(W.dmg).sort((a,b)=>b[1]-a[1]),tot=d.reduce((a,b)=>a+b[1],0)||1;
  p.innerHTML=`<b>Onda ${S.round} vencida!</b><div class="sr">⚔ ${k} abatido${k===1?'':'s'}${l?` · <span class="bad">${l} passou${l>1?'ram':''} (−${W.lost}♥)</span>`:' · ninguém passou'}${S.wcoin?` · <b style="display:inline;font-size:13px">+${S.wcoin} 🪙</b>`:''}</div>`+d.slice(0,4).map(([s,v])=>`<div class="bar"><span>${SRCN[s]||s}</span><i style="width:${Math.round(v/tot*100)}%"></i><em>${Math.round(v/tot*100)}%</em></div>`).join('');
  S.lastSum=1;const sb=$('bSum');if(sb){sb.hidden=false;sb.classList.remove('new');void sb.offsetWidth;sb.classList.add('new')}}
-function startWave(){if(S&&S.tr)return;if(S.phase!=='ready')return;S.speed=1;S.auto=1;S.ws={dmg:{},kill:{},leak:{},lost:0};S.wcoin=0;S.undo=null;S.last=null;S.danger=dangerMap();S.phase='wave';S.spawnT=0;S.gi=0;SND.play(bossRound()?'bosshorn':'horn');S.enemies=[];S.proj=[];S.focus=null;tutEv('wave');ui()}
+function startWave(){if(S.phase!=='ready')return;S.speed=1;S.auto=1;S.ws={dmg:{},kill:{},leak:{},lost:0};S.wcoin=0;S.undo=null;S.last=null;S.danger=dangerMap();S.phase='wave';S.spawnT=0;S.gi=0;SND.play(bossRound()?'bosshorn':'horn');S.enemies=[];S.proj=[];S.focus=null;tutEv('wave');ui()}
 const bossGateIdx=()=>{const n=S.lv.gates.length;return (S.li*7+3)%n};
 const bossRound=()=>S&&S.mode!=='tutorial'&&S.round===S.lv.rounds;
 function pickGate(sp,type){const gs=gates();const key=p=>gs.findIndex(g=>g.x===p.x&&g.y===p.y);
@@ -716,7 +716,7 @@ function defeat(){SND.play('lose');S.phase='over';
   return overlay(`<h2>O castelo caiu</h2><p>Onda ${S.round} de ${S.lv.rounds}. Você perdeu um estandarte e pode tentar este nível de novo.</p><p class="note">Sem estandartes, você volta para o começo do capítulo.</p>${journeyView()}`)}
  const lost=['extra','steal','heal','chest'].some(k=>(inv()[k]||0)>(j.chInv[k]||0));j.lv=c.from;j.est=3;save.inv={...j.chInv};persist();
  overlay(`<h2>O castelo caiu</h2><p>Onda ${S.round} de ${S.lv.rounds}. Acabaram os estandartes: você volta para o começo do ${c.n} (nível ${c.from+1}) com 3 estandartes novos.${lost?' Os prêmios ganhos neste capítulo foram perdidos.':''}</p>${journeyView()}`)}
-const CH=[{n:'Capítulo 1 · A aldeia',from:0,to:1},{n:'Capítulo 2 · As fronteiras',from:2,to:5},{n:'Capítulo 3 · As terras largas',from:6,to:8},{n:'Capítulo 4 · O rio',from:9,to:12},{n:'Capítulo 5 · As ruínas',from:13,to:15}];
+const CH=[{n:'Capítulo 1 · A aldeia',from:0,to:1},{n:'Capítulo 2 · As fronteiras',from:2,to:5},{n:'Capítulo 3 · O rio',from:6,to:9},{n:'Capítulo 4 · As ruínas',from:10,to:12},{n:'Capítulo 5 · As terras largas',from:13,to:15}];
 const chOf=l=>CH.findIndex(c=>l>=c.from&&l<=c.to);
 function J(){if(!save.j)save.j={lv:0,chInv:{extra:0,steal:0,heal:0}};if(save.j.est==null)save.j.est=3;return save.j}
 const flags=n=>'⚑'.repeat(Math.max(0,n))+'<span style="opacity:.25">'+'⚑'.repeat(Math.max(0,3-n))+'</span>';
@@ -832,7 +832,7 @@ function startEAnim(cells,tile){if(!cells.length||!S)return;S.tr={t:-1.2,cells:c
  const pop=$('epop');pop.hidden=false;
  $('ptx').textContent='Pegou '+tile.h.map(h=>T[h.t].n+(h.cr?' '+'♛'.repeat(h.cr):'')).join(' + ');
  const c=$('pcv'),d=devicePixelRatio||1,w=c.clientWidth;c.width=w*d;c.height=w*d;c.getContext('2d').setTransform(d,0,0,d,0,0)}
-function stopEAnim(){if(S){S.eAnim=null;if(S.evAuto||S.tr){S.evAuto=0;S.tr=null;S.ev=false;$('bEv').classList.remove('go')}}const pop=$('epop');pop.hidden=true;pop.classList.remove('fade')}
+function stopEAnim(){document.body.classList.remove('busy');if(S){S.eAnim=null;if(S.evAuto||S.tr){S.evAuto=0;S.tr=null;S.ev=false;$('bEv').classList.remove('go')}}const pop=$('epop');pop.hidden=true;pop.classList.remove('fade')}
 
 const RC={campo:'#ffd84a',pasto:'#c4ff6e',floresta:'#46f0a5',sombria:'#d6a6ff'};
 function rangeCells(g,cells,r,t,k=0){const set=new Set();for(const[a,b]of cells)for(let y=0;y<N;y++)for(let x=0;x<N;x++)if(Math.hypot(a-x,b-y)<=r)set.add(y*N+x);
@@ -931,7 +931,7 @@ function card(t,i,label,cls,click){const b=document.createElement(click?'button'
  const st=document.createElement('small');st.className='stat2';st.textContent=t.h.map(halfStat).join(' | ');st.title='Força de cada metade sozinha; juntando com terreno igual fica maior';cb.appendChild(st);
  if(click&&!t.by&&S.mine!==t){const g=document.createElement('small');g.style.color='var(--red)';g.textContent=enemyGain(t);g.title='O que o inimigo ganha se ficar com esta peça';cb.appendChild(g)}
  if(click&&t.by){b.disabled=true;b.classList.add(t.by==='p'?'p':'e')}
- if(click)b.onclick=()=>selectCard(i);$('cards').appendChild(b)}
+ if(click)b.onclick=()=>{if(S.tr)return;selectCard(i)};$('cards').appendChild(b)}
 function showInfo(t,anchor){let p=$('info');if(!p){p=document.createElement('div');p.id='info';p.className='papiro';document.body.appendChild(p);document.addEventListener('pointerdown',e=>{const q=$('info');if(q&&!q.hidden&&!q.contains(e.target)&&!e.target.classList.contains('ib'))q.hidden=true},true)}
  p.innerHTML='<button class="x" aria-label="Fechar">×</button>'+t.h.map(h=>{const k=h.t,e=ETER[k];return `<div class="it"><img src="assets/${k}.webp" alt=""><div><b>${T[k].n}${h.cr?' '+'♛'.repeat(h.cr):''} → ${GUIA[k][0]}</b><span>${GUIA[k][1]}</span><span class="r">${e?'Se o inimigo pegar: +'+EN[e].n.toLowerCase():'O inimigo não ganha nada'}</span></div></div>`}).join('')+'';
  try{const eg=enemyGainAll(t);if(eg.length)p.insertAdjacentHTML('beforeend',`<p class="eg">Se o inimigo ficar com esta peça: <b>${eg.join(' · ')}</b></p>`)}catch(e){}p.querySelector('.x').onclick=()=>p.hidden=true;p.hidden=false;
@@ -961,7 +961,7 @@ const HOW=`<ol class="how"><li><div><b>Escolha uma peça</b></div></li><li><div>
 function ui(){ui0();uiPost()}
 function landIcons(){const map=[[/^Descartar/,'🗑'],[/^Trocar peças \((\d+)\)/,(m)=>'🔄 '+m[1]],[/^Desfazer/,'↶'],[/^Acelerar|^Acelerando/,'⏩'],[/^Defender/,'⚔ Defender!']];
  for(const b of document.querySelectorAll('#acts button')){const t=b.textContent.trim();for(const[re,ic]of map){const m=t.match(re);if(m){b.title=t;b.textContent=typeof ic==='function'?ic(m):ic;b.classList.add('ico');break}}}}
-function uiPost(){if(!S)return;if(document.body.classList.contains('land'))landIcons();const m=$('msg').textContent;$('status').classList.toggle('quiet',S.phase==='draft'&&S.mode!=='tutorial'&&!TUT.on&&!S.ev&&!/^Peça extra|^Sem lugar|^Nenhum/.test(m));const sb=$('bSum');if(sb)sb.hidden=!S.lastSum;if(S.tr&&S.ev&&S.evMsg){$('status').classList.remove('quiet');$('msg').textContent=S.evMsg;$('sub').hidden=true}}
+function uiPost(){if(!S)return;document.body.classList.toggle('busy',!!S.tr);if(document.body.classList.contains('land'))landIcons();const m=$('msg').textContent;$('status').classList.toggle('quiet',S.phase==='draft'&&S.mode!=='tutorial'&&!TUT.on&&!S.ev&&!/^Peça extra|^Sem lugar|^Nenhum/.test(m));const sb=$('bSum');if(sb)sb.hidden=!S.lastSum;if(S.tr&&S.ev&&S.evMsg){$('status').classList.remove('quiet');$('msg').textContent=S.evMsg;$('sub').hidden=true}}
 function ui0(){
  if(!S)return;setTimeout(nextPanel,0);
  $('sLv').innerHTML=S.mode==='tutorial'?'Tutorial':`${S.li+1} · ${S.lv.n}`+(S.mode==='journey'?` <span class="flags" title="Estandartes: tentativas antes de voltar ao começo do capítulo">${flags(J().est)}</span>`:'');$('sRd').textContent=`${Math.min(S.round,S.lv.rounds)}/${S.lv.rounds}`;$('sDk').textContent=S.deck.length;$('stCoin').hidden=S.mode!=='journey';$('sCoin').textContent=inv().coin;
@@ -989,7 +989,7 @@ function ui0(){
   const cnt={},el={};S.queue.forEach(q=>{cnt[q.type]=(cnt[q.type]||0)+1;if(q.elite)el[q.type]=(el[q.type]||0)+1});
   msg.textContent=`Onda ${S.round}: ${S.queue.length} inimigos${cnt.chefe?' e o chefe!':''}`;
   sub.textContent=Object.entries(cnt).map(([k,v])=>k==='chefe'?'Senhor da guerra (armadura 5)':`${v} ${EN[k].n.toLowerCase()}${el[k]?` (${el[k]} de elite)`:''}`).join(', ')+`. Vida ×${fmt(S.hpMult)}${S.smart?` · ${Math.round(S.smart*100)}% mais espertos: desviam das suas tropas`:''}. Elites têm coroa, 2,2× a vida e mais armadura. A linha tracejada é o caminho mais curto; cada inimigo pode escolher outro.`;
-  addBtn('Defender!',startWave,'go');if(S.undo)addBtn('Desfazer',undo);
+  addBtn('Defender!',()=>{if(!S.tr)startWave()},'go');if(S.undo)addBtn('Desfazer',undo);
  }else if(S.phase==='wave'){msg.textContent=`Onda ${S.round} em andamento`;sub.textContent=`${S.enemies.length+S.queue.length} inimigos restantes`;
   const safe=waveSafe();const sb=addBtn(S.auto>1&&S.speed===1?'Acelerando o fim da onda':safe?`Acelerar ${S.speed}×`:'Acelerar (só com a onda garantida)',()=>{if(!waveSafe())return;S.speed=S.speed===1?2:S.speed===2?4:1;ui()});sb.disabled=!safe;sb.id='bSpd'}
  else if(S.phase==='between'){msg.textContent='Onda vencida!';sub.textContent=''}
