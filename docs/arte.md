@@ -1,0 +1,25 @@
+# Arte
+
+Toda a arte pintada do jogo sai do **Google Flow** (projeto "Jogo Medieval" na conta do Ryan). Claude não desenha essas ilustrações: escreve os prompts, escolhe as melhores e trata as imagens (recorte, encaixe, espelho, animação).
+
+## Padrão dos prompts de peça (tile isométrico)
+
+- Sempre com uma **imagem de referência** no Flow: `ref_grama.jpg` (bloco de grama limpo) para peças sobre grama, `ref_portao.jpg` para portões.
+- Começar com: "Edit this isometric game tile: keep the exact same grass block, same size, same camera angle, same soft painterly mobile game style and same flat pure blue background (#0000FF)."
+- Descrever só o que vai em cima do bloco, centralizado, cabendo no tile, altura no máximo parecida com a largura do tile. Terminar com "No text."
+- Se o bloco sair maior ou menor que o de referência, descarte (o tamanho tem que bater).
+- Peças novas precisam ser **visualmente diferentes** das existentes (pedido do Ryan).
+- Para logos animadas (outros projetos do Ryan): logo como último frame, fundo azul chapado.
+
+Exemplos que funcionaram: torre do mago, catapulta, estandarte real, templo (originais em `JOGO MEDIEVAL\ESPECIAIS`).
+
+## Tratamento
+
+- Recorte e encaixe: `python3 tools/art/recorta.py imagem.jpg nome` → `assets/nome.webp` + `assets/nome2.webp` (espelhada, usada quando a peça vira). Ele imprime `nome:{h:..,yl:..}` para colar no objeto `TM` do `index.html`.
+- Arte de carta (vista de cima, `top_*.webp`): as peças normais têm; as especiais usam a imagem isométrica dentro do quadrado.
+- Animações: `python3 tools/art/anima.py <campo|pasto|floresta|sombria|lago>` a partir de `tools/art/src/video/<nome>.mp4` (vídeo do Flow animando o tile, fundo azul; o lago usa fundo magenta). O script tira o ruído do vídeo, usa a imagem parada onde nada se mexe e gera uma folha de 8x10 quadros a 240 px por quadro. Não aumentar o tamanho (memória do iPhone).
+- Portões: `portao` (lado de trás norte), `portao2` (espelho, oeste), `portaot` (visto de trás, sul), `portaot2` (espelho, leste). A porta sempre virada para o tabuleiro.
+
+## Sons
+
+O Flow não gera bons efeitos sonoros. Os sons atuais são sintetizados no código (objeto `SND`) e a música é Greensleeves (domínio público). Para efeitos gerados por IA, a ferramenta avulsa indicada é o gerador de efeitos sonoros do ElevenLabs. Também dá para usar bancos de sons com licença livre (CC0), sempre anotando a origem.

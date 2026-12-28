@@ -1,0 +1,5 @@
+tools/sim/results/
+__pycache__/
+*.pyc
+print*.png
+.DS_Store
