@@ -1245,6 +1245,15 @@ body.land #bPrz{left:8px;top:274px;width:40px;height:40px;font-size:18px}
 #bSpd.on{background:linear-gradient(#ffe07a,#e9a92a)!important}
 .shopc{display:flex;flex-direction:column;gap:4px;margin:6px 0 10px;font-size:14px}
 body.land #nxw{left:62px!important}
+#upd{position:fixed;left:50%;top:calc(var(--hudb,70px) + 14px);transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;padding:10px 16px!important;width:max-content;max-width:calc(100% - 32px);font-size:14px;line-height:1.25}
+#upd[hidden]{display:none}
+#upd small{display:block;font-size:12px;color:#a3180f}#upd small:empty{display:none}
+#upd button{min-height:40px;flex:none}
+body.land #upd{left:calc((100% - 274px)/2);top:5px;padding:5px 8px 5px 12px!important;font-size:13px;gap:7px;border:2px solid #6b4423;border-radius:12px!important}body.land #upd::before,body.land #upd::after{display:none!important}body.land #upd button{min-height:34px;padding:0 10px}
 </style>
-<script>if('serviceWorker' in navigator){let rl=0;const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=1;location.reload()}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update()})}).catch(()=>{}))}</script></body>
+<div id="upd" class="papiro" role="status" hidden><div><b>Versão nova do jogo!</b><small id="updT"></small></div><button id="updGo" class="go">Atualizar</button><button id="updNo">Depois</button></div>
+<script>if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,nova=0;const $=id=>document.getElementById(id),showUpd=()=>{const S=window.__rw&&window.__rw.S;$('updT').textContent=S&&S.phase!=='over'?'A partida vai recomeçar.':'';$('upd').hidden=false};
+$('updGo').onclick=()=>location.reload();$('updNo').onclick=()=>{$('upd').hidden=true};
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){nova=1;showUpd()}had=true});
+addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(nova)showUpd();r.update()}})}).catch(()=>{}))}</script></body>
 </html>
