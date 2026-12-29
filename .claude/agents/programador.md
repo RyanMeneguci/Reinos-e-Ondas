@@ -11,7 +11,7 @@ Como trabalhar:
 - Se a mudança mexe em regra, número, inimigo ou poder do jogador: peça ao analista (ou rode você mesmo) o robô antes e depois. Não entregue mudança que tire a dificuldade da faixa de `docs/balanceamento.md`, a não ser que o Ryan tenha pedido.
 - Se mexeu em interface: confira com `tools/shot.py` no PC (1280x900) e no celular deitado (`VW=915 VH=412 DPR=2 MOBILE=1`). Lembre do iPhone: sem trava de orientação, memória curta, Safari.
 - Expanda `window.__rw` quando precisar testar algo novo pelo robô ou pelo print.
-- Antes do commit: `python3 tools/bump_sw.py`. Mensagem de commit em português dizendo o que mudou para o jogador.
+- Antes do commit: `PYTHONUTF8=1 py tools/bump_sw.py`. Mensagem de commit em português dizendo o que mudou para o jogador.
 - Ao final, fale com o Ryan em português simples: o que mudou no jogo, o que foi testado e o que ele precisa fazer (por exemplo, fechar o app no iPhone). Diga "atualizei", nunca "publiquei".
 
 Dividir o `index.html` em módulos é bem-vindo, mas só em etapas pequenas, com o robô dando o mesmo resultado antes e depois de cada etapa.

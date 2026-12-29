@@ -53,12 +53,14 @@ Dividir o `index.html` em módulos é uma boa próxima tarefa, mas faça em etap
 1. Edite `index.html` (e assets, se for o caso).
 2. `./tools/check.sh` (tem que dar `JS OK`).
 3. Se mexeu em regra ou número: rode o robô (`docs/balanceamento.md`).
-4. Confira o visual: `python3 tools/shot.py "<js>" print.png`. No celular deitado: `VW=915 VH=412 DPR=2 MOBILE=1 python3 tools/shot.py ...`
-5. `python3 tools/bump_sw.py` (sem isso, quem instalou o app fica na versão velha).
+4. Confira o visual: `PYTHONUTF8=1 py tools/shot.py "<js>" print.png`. No celular deitado: `VW=915 VH=412 DPR=2 MOBILE=1 PYTHONUTF8=1 py tools/shot.py ...`
+5. `PYTHONUTF8=1 py tools/bump_sw.py` (sem isso, quem instalou o app fica na versão velha).
 6. Commit e push. O GitHub Pages leva 1 a 2 minutos.
 7. Avise o Ryan com "atualizei". No iPhone, ele pode precisar fechar o app de vez uma vez.
 
-Dependências das ferramentas: `pip install playwright opencv-python numpy` e `playwright install chromium`; `ffmpeg` para as animações; `node` para o check.
+Os comandos deste projeto são para o Git Bash no Windows do Ryan, onde o Python é `py`. No Mac ou Linux, troque `py` por `python3`.
+
+Dependências das ferramentas: `py -m pip install -r tools/requirements.txt` e `py -m playwright install chromium`; `ffmpeg` para as animações; `node` para o check.
 
 ## Cuidados que já deram problema
 

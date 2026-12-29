@@ -15,9 +15,9 @@ Exemplos que funcionaram: torre do mago, catapulta, estandarte real, templo (ori
 
 ## Tratamento
 
-- Recorte e encaixe: `python3 tools/art/recorta.py imagem.jpg nome` → `assets/nome.webp` + `assets/nome2.webp` (espelhada, usada quando a peça vira). Ele imprime `nome:{h:..,yl:..}` para colar no objeto `TM` do `index.html`.
+- Recorte e encaixe: `PYTHONUTF8=1 py tools/art/recorta.py imagem.jpg nome` → `assets/nome.webp` + `assets/nome2.webp` (espelhada, usada quando a peça vira). Ele imprime `nome:{h:..,yl:..}` para colar no objeto `TM` do `index.html`.
 - Arte de carta (vista de cima, `top_*.webp`): as peças normais têm; as especiais usam a imagem isométrica dentro do quadrado.
-- Animações: `python3 tools/art/anima.py <campo|pasto|floresta|sombria|lago>` a partir de `tools/art/src/video/<nome>.mp4` (vídeo do Flow animando o tile, fundo azul; o lago usa fundo magenta). O script tira o ruído do vídeo, usa a imagem parada onde nada se mexe e gera uma folha de 8x10 quadros a 240 px por quadro. Não aumentar o tamanho (memória do iPhone).
+- Animações: `PYTHONUTF8=1 py tools/art/anima.py <campo|pasto|floresta|sombria|lago>` a partir de `tools/art/src/video/<nome>.mp4` (vídeo do Flow animando o tile, fundo azul; o lago usa fundo magenta). O script tira o ruído do vídeo, usa a imagem parada onde nada se mexe e gera uma folha de 8x10 quadros a 240 px por quadro. Não aumentar o tamanho (memória do iPhone).
 - Portões: `portao` (lado de trás norte), `portao2` (espelho, oeste), `portaot` (visto de trás, sul), `portaot2` (espelho, leste). A porta sempre virada para o tabuleiro.
 
 ## Sons

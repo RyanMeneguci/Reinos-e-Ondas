@@ -4,13 +4,15 @@
 
 `tools/sim` abre o jogo num navegador invisível e joga sozinho (estratégia `completo`: avalia cada peça pela defesa que ela dá ao seu reino contra o que ela daria ao inimigo). Joga mais ou menos como um jogador mediano-bom. O Ryan, jogando com uma boa estratégia, ganha com mais facilidade que o robô.
 
-- Níveis avulsos: `python3 tools/sim/nivel.py 40 completo null null 6,7,8,9`
-  - Testar uma força diferente sem editar o código: `python3 tools/sim/nivel.py 40 completo '[{},{},{},{},{},{},{"str":0.95}]' null 6`
-  - Confirme sempre com o segundo conjunto de seeds: `SEED0=9001 python3 tools/sim/nivel.py ...`
-  - 40 seeds por nível é o mínimo para decidir; 12 a 24 servem só para ver tendência.
-- Jornada inteira com moedas e prêmios: `python3 tools/sim/jornada.py 24 none|coins|packs`
+- Os comandos abaixo são para o Git Bash no Windows. No Mac ou Linux, troque `py` por `python3`.
+- Níveis avulsos: `PYTHONUTF8=1 WORKERS=5 py tools/sim/nivel.py 200 completo null null 6,7,8,9`
+  - Testar uma força diferente sem editar o código: `PYTHONUTF8=1 WORKERS=5 py tools/sim/nivel.py 200 completo '[{},{},{},{},{},{},{"str":0.95}]' null 6`
+  - Confirme sempre com o segundo conjunto de seeds: `SEED0=9001 PYTHONUTF8=1 WORKERS=5 py tools/sim/nivel.py ...` (o padrão é 7001)
+  - Para decidir, use 200 seeds por nível em cada conjunto (400 no total, margem de uns 5 pontos). Com 40 em cada, a margem é de uns 11 pontos: serve só para ver tendência.
+- Jornada inteira com moedas e prêmios: `PYTHONUTF8=1 WORKERS=5 py tools/sim/jornada.py 24 none` (ou `coins`, ou `packs`)
 - Resultados ficam em `tools/sim/results/` (ignorado pelo git).
-- Leva alguns minutos; a máquina tem 2 núcleos (`WORKERS=2`).
+- `WORKERS` é quantas partidas rodam ao mesmo tempo (padrão 2). O computador do Ryan tem 16 núcleos lógicos: dá para rodar os dois conjuntos juntos com `WORKERS=5` em cada. Assim, 4 níveis com 200 seeds levam uns 2 minutos e meio.
+- Execuções simultâneas de `nivel.py` gravam no mesmo `nivel.json`: use os números impressos no terminal.
 
 ## Números de referência (28/12/2026, depois do +5% de força)
 
