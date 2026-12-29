@@ -833,10 +833,10 @@ const chOf=l=>CH.findIndex(c=>l>=c.from&&l<=c.to);
 function J(){if(!save.j)save.j={lv:0,chInv:{extra:0,steal:0,heal:0}};if(save.j.est==null)save.j.est=3;return save.j}
 const flags=n=>'⚑'.repeat(Math.max(0,n))+'<span style="opacity:.25">'+'⚑'.repeat(Math.max(0,3-n))+'</span>';
 function playJourney(){const j=J();if(j.done)return newJourney();const go=()=>{j.lvInv=cp(inv());persist();newGame(j.lv,!save.tut&&j.lv===0,'journey');if(LV[j.lv].map&&j.mt!==j.lv){j.mt=j.lv;persist();mapToast(LV[j.lv])}};if(temMercado())return mercado(go);go()}
-function newJourney(){save.j={lv:0,est:3,chInv:{extra:0,steal:0,heal:0}};save.inv={extra:0,steal:0,heal:0};persist();playJourney()}
+function newJourney(){save.j={lv:0,est:3,chInv:{extra:0,steal:0,heal:0}};save.inv={extra:0,steal:0,heal:0};persist();if(S)S.phase='over';startMenu()}
 function startMenu(){const j=J(),first=!save.tut;
  overlay(`<div class="menu"><h2 class="logo">Reinos e Ondas</h2><p class="tag">Monte seu reino. Defenda o castelo.</p>
- ${first?'<button class="go big" id="bTut">▶ Começar</button><button id="bSkip">Pular tutorial e jogar</button>':`<p class="lvl">${j.done?'Jornada completa!':`Nível ${j.lv+1} · ${LV[j.lv].n}`} <span class="flags">${flags(j.est)}</span></p><button class="go big" data-go>▶ ${j.done?'Nova jornada':'Jogar'}</button><button id="bFases">Fases</button><button id="bTut">Tutorial</button>`}</div>`);
+ ${first?'<button class="go big" id="bTut">▶ Começar</button><button id="bSkip">Pular tutorial e jogar</button>':`<p class="lvl">${j.done?'Jornada completa!':`Nível ${j.lv+1} · ${LV[j.lv].n}`} <span class="flags">${flags(j.est)}</span></p><button class="go big" data-go>▶ ${j.done?'Nova jornada':'Jogar'}</button><div class="m2"><button id="bTut">Tutorial</button><button id="bFases">Fases</button></div>`}</div>`);
  const f=$('bFases');if(f)f.onclick=()=>$('bLv').click();const sk=$('bSkip');if(sk)sk.onclick=()=>{save.tut=1;persist();playJourney()}}
 function journeyView(){const j=J(),v=inv();
  const cur=j.done?-1:chOf(j.lv);const ch=CH.map((c,ci)=>ci!==cur?`<div class="lvrow ${j.done||ci<cur?'ok':'lock'}"><span><b>${c.n}</b><small>níveis ${c.from+1} a ${c.to+1}</small></span><em>${j.done||ci<cur?'concluído':'bloqueado'}</em></div>`:`<div class="chap"><b>${c.n}</b>${LV.slice(c.from,c.to+1).map((l,k)=>{const i=c.from+k,st=j.done||i<j.lv?'ok':i===j.lv?'cur':'lock';
@@ -1138,8 +1138,8 @@ $('ov').addEventListener('pointerdown',ev=>{const o=$('ov');if(ev.target===o&&o.
 function overlay(h){$('ovIn').innerHTML=h;$('ov').hidden=false;$('ov').dataset.src='';const bt=$('bTut');if(bt)bt.onclick=()=>newGame(0,true,'tutorial');const q=x=>$('ovIn').querySelector(x);if(q('[data-go]'))q('[data-go]').onclick=ev=>{const b=ev.currentTarget;if(J().done&&!b.dataset.sure){b.dataset.sure=1;b.textContent='Apagar moedas, baús e peças e recomeçar? Toque de novo';b.style.borderColor='var(--red)';return}playJourney()};if(q('[data-close]'))q('[data-close]').onclick=()=>{$('ov').hidden=true};if(q('[data-new]'))q('[data-new]').onclick=ev=>{const b=ev.currentTarget;if(b.dataset.sure)return newJourney();b.dataset.sure=1;b.textContent='Tem certeza? Você perde todo o progresso. Toque de novo';b.style.borderColor='var(--red)'};$('ovIn').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>newGame(+b.dataset.l))}
 $('leg').innerHTML=TK.map(t=>`<div><i class="sw" style="background:${T[t].c}"></i> <b>${T[t].n}</b>: ${T[t].unit}</div>`).join('');
 
-$('bHelp').onclick=()=>{if(!$('ov').hidden&&$('ov').dataset.src==='help'){$('ov').hidden=true;return}overlay(`<h2>Como jogar</h2>${HOW}${guiaHTML()}<button id="bBest" style="width:100%;margin:10px 0 0">Ver os inimigos</button><button class="go" id="bTut" style="width:100%">Jogar o tutorial</button><button style="width:100%;margin-top:8px" onclick="document.getElementById('ov').hidden=true">Voltar ao jogo</button>`);$('ov').dataset.src='help';$('bBest').onclick=bestiary};
-$('bLv').onclick=()=>{if(!$('ov').hidden&&$('ov').dataset.src==='lv'){$('ov').hidden=true;return}overlay(`<h2>Jornada</h2>${journeyView()}${S&&S.phase!=='over'?'<button style="width:100%;margin-top:8px" data-close>Voltar ao jogo</button>':''}<p class="note">Jogar o nível começa a partida atual de novo.</p>`);$('ov').dataset.src=S&&S.phase!=='over'?'lv':''};
+$('bHelp').onclick=()=>{if(!$('ov').hidden&&$('ov').dataset.src==='help'){$('ov').hidden=true;return}overlay(`<h2>Como jogar</h2><button class="go" id="bTut" style="width:100%;margin:0 0 8px">Jogar o tutorial</button>${HOW}${guiaHTML()}<button id="bBest" style="width:100%;margin:10px 0 0">Ver os inimigos</button><button style="width:100%;margin-top:8px" onclick="document.getElementById('ov').hidden=true">Voltar ao jogo</button>`);$('ov').dataset.src='help';$('bBest').onclick=bestiary};
+$('bLv').onclick=()=>{if(!$('ov').hidden&&$('ov').dataset.src==='lv'){$('ov').hidden=true;return}overlay(`<h2>Jornada</h2>${journeyView()}${S&&S.phase!=='over'?'<button style="width:100%;margin-top:8px" data-close>Voltar ao jogo</button>':''}<button id="bTut" style="width:100%;margin-top:8px">Jogar o tutorial</button><p class="note">Jogar o nível começa a partida atual de novo.</p>`);$('ov').dataset.src=S&&S.phase!=='over'?'lv':''};
 $('rot').onclick=rotate;$('bSnd').onclick=()=>SND.cycle();SND.btn();document.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.id!=='bSnd')SND.play('click')});$('bSum').onclick=openSummary;$('bEv').onclick=toggleEv;$('zin').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,V.z*1.35);$('zout').onclick=()=>zoomAt(cv.clientWidth/2,cv.clientHeight/2,V.z/1.35);$('zre').onclick=()=>{V.z=1;V.px=V.py=0;view();draw()};
 
 
@@ -1339,6 +1339,16 @@ body.land #status{left:calc((100% - 274px + var(--sl) - var(--sr))/2)!important}
 body.land #tip:not(.wide),body.land .maptoast{left:calc(62px + var(--sl));right:calc(286px + var(--sr))}
 body.land #upd{left:calc((100% - 274px + var(--sl) - var(--sr))/2)}
 @media (max-height:350px){body.land{--bt:34px}}
+.menu .m2{display:flex;gap:8px;max-width:300px;margin:10px auto 0}.menu .m2 button{flex:1 1 0;margin:0}
+/* caixa da peça rente ao desenho */
+body.land #tray #cards{flex:0 1 auto!important}
+body.land #tray .card{flex:0 1 auto!important;padding:4px 6px 4px 4px!important;gap:8px!important}
+body.land #tray .card>canvas{width:140px!important;max-width:none!important;height:auto!important;max-height:none;align-self:stretch}
+body.land #tray .card .cbody>small:first-child{padding-right:20px}
+body.land:not(.busy) #tray{pointer-events:none}body.land:not(.busy) #tray>*{pointer-events:auto}
+body:not(.land) #tray{align-items:flex-end}
+@media (min-width:700px){body:not(.land) #tray .card canvas{max-width:112px}}
+body:has(#tip.wide:not([hidden])) #nxw{display:none}
 </style>
 <div id="upd" class="papiro" role="status" hidden><div><b>Versão nova do jogo!</b><small id="updT"></small></div><button id="updGo" class="go">Atualizar</button><button id="updNo">Depois</button></div>
 <script>if('serviceWorker' in navigator){let had=!!navigator.serviceWorker.controller,nova=0;const $=id=>document.getElementById(id),showUpd=()=>{const S=window.__rw&&window.__rw.S;$('updT').textContent=S&&S.phase!=='over'?'A partida vai recomeçar.':'';$('upd').hidden=false};
