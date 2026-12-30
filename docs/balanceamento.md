@@ -61,7 +61,7 @@ Multiplica a vida dos inimigos só no modo jornada, para acompanhar as peças es
 
 - Moedas: 1 por elite, 5 por chefe. Mina de ouro: +1 por onda, +2 se ninguém passar.
 - Baú: só o do chefe (não é mais vendido). Máximo 5 guardados (`CHESTMAX`).
-- Peças especiais (`ESP`): 1 grátis por capítulo (de 3) e mercado entre os níveis, de 8 a 13 moedas no capítulo 1, +60% por capítulo (`INFL`). Trocar ofertas: 2 moedas, +1 por capítulo e a cada troca. Prêmio avulso (`PZ`): 6 moedas, com o mesmo aumento. Vender: metade do preço. 1 em 4 ofertas vem com maldição, pela metade do preço. Máximo 4 (`SPMAX`).
+- Peças especiais (`ESP`): 1 grátis por capítulo (de 3) e mercado entre os níveis, de 8 a 18 moedas no capítulo 1 (as mais caras: catapulta 18 e mago 17, que juntas ficavam fortes demais), +60% por capítulo (`INFL`). Trocar ofertas: 2 moedas, +1 por capítulo e a cada troca. Prêmio avulso (`PZ`): 6 moedas, com o mesmo aumento. Vender: metade do preço. 1 em 4 ofertas vem com maldição, pela metade do preço. Máximo 4 (`SPMAX`).
 - Medir uma especial: `nivel.py 40 completo null '{"ESPS":["mago"]}' 3,7,11`.
 - Trocar peças: custa 2 de vida (`RRC`).
 

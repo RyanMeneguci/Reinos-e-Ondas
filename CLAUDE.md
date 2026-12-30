@@ -40,11 +40,12 @@ Tudo está em um `<script>` grande. Os blocos principais:
 - `regions()`, `recompute()`, `fits()` / `canPlace()` (regras de encaixe, incluindo a das pontes), `allOpen()` / `bridgesOpen()` (caminho sempre aberto)
 - `waveSpec()` / `buildWave()` (como o reino inimigo vira ondas; a quantidade escala com o índice do nível `S.li`), `step()` (simulação da onda), `hit()`
 - `finishPick()` / `enemyPlace()` / `enemyScore()` (o inimigo escolhe e coloca peças)
-- `applyCurse()`, `endWaveFx()` (efeitos de fim de onda: templo, mina, cristal), `mercado()` (presente do capítulo e loja entre níveis), `ofertas()`, `addSpecial()`
+- `applyCurse()` + `maldicao()` / `curseDraw()` (a caveira voa da peça que trouxe a maldição até onde ela cai), `endWaveFx()` (efeitos de fim de onda: templo, mina, cristal), `mercado()` (presente do capítulo e loja entre níveis), `ofertas()`, `addSpecial()`
 - `S.hand`, `selectHand()`, `handUI()`, `handPop()` (mão de especiais: cada uma vale uma vez por nível, no lugar da peça da rodada); os bônus `r.x`, `r.sh`, `r.fs`, `r.rg`, `r.pr` são calculados em `regions()`
 - `dock()` / `gearUI()` (lateral esquerda: engrenagem, mão, baú); `--sl` / `--sr` desviam da câmera do iPhone
 - Desenho: `isoBoard()`, `drawTile()`, `tileCell()`, `screenFx()`, `TM` (alturas de cada imagem isométrica), `ANI` (animações)
 - Interface: `ui()` = `ui0()` + `uiPost()`, `card()`, `overlay()`, `landIcons` (ícones do celular deitado, classe `body.land`)
+- Cenas: `cena('win'|'lose')` (vitória e queda do castelo, antes do papiro; `window.SEMCENA=1` pula nos testes), `abrirBau()` (baú), `elos()` / `drawElos()` (linhas de quem recebe o bônus da peça em foco)
 - Salvamento: `save` (localStorage), `inv()` (moedas, baús, peças especiais permanentes `spDeck`), `J()` (jornada)
 - Para testes: `window.__rw` expõe `S`, `LV`, `newGame`, `canPlace`, `placeAt`, `startWave`, `step`, `inv`, `ofertas`, `novaEsp`, `addSpecial`, `selectHand` etc.
 

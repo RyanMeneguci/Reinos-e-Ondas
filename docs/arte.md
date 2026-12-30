@@ -13,13 +13,17 @@ Toda a arte pintada do jogo sai do **Google Flow** (projeto "Jogo Medieval" na c
 
 Exemplos que funcionaram: torre do mago, catapulta, estandarte real, templo (originais em `JOGO MEDIEVAL\ESPECIAIS`).
 
+## Peças especiais com arte própria
+
+A casa encantada usa `assets/<encanto>_<terreno>.webp` (ex.: `arco_floresta`, `cavalo_pasto`, `cristal_campo`, `ouro_floresta`) se o nome estiver no `TM`; sem imagem, fica o terreno com o ícone. Todas (e `entulho`) vieram do Flow: originais em `JOGO MEDIEVAL\ESPECIAIS\originais_flow`, prompts em `ESPECIAIS\prompts_flow.txt`. Montagens foram rejeitadas pelo Ryan; só `pedra` (a pedra que voa) é recorte. O que funcionou: um herói só, grande e no meio da casa, legível com a imagem bem pequena. Nessas casas a coroa fica no canto esquerdo para não tapar o desenho. Peça especial não tem brilho (pedido do Ryan).
+
 ## Tratamento
 
-- Recorte e encaixe: `PYTHONUTF8=1 py tools/art/recorta.py imagem.jpg nome` → `assets/nome.webp` + `assets/nome2.webp` (espelhada, usada quando a peça vira). Ele imprime `nome:{h:..,yl:..}` para colar no objeto `TM` do `index.html`.
+- Recorte e encaixe: `PYTHONUTF8=1 py tools/art/recorta.py imagem.jpg nome` → `assets/nome.webp` + `assets/nome2.webp` (espelhada, usada quando a peça vira). Peça especial não usa a espelhada: acrescente `so` no fim do comando. Ele imprime `nome:{h:..,yl:..}` para colar no objeto `TM` do `index.html`.
 - Arte de carta (vista de cima, `top_*.webp`): as peças normais têm; as especiais usam a imagem isométrica dentro do quadrado.
 - Animações: `PYTHONUTF8=1 py tools/art/anima.py <campo|pasto|floresta|sombria|lago>` a partir de `tools/art/src/video/<nome>.mp4` (vídeo do Flow animando o tile, fundo azul; o lago usa fundo magenta). O script tira o ruído do vídeo, usa a imagem parada onde nada se mexe e gera uma folha de 8x10 quadros a 240 px por quadro. Não aumentar o tamanho (memória do iPhone).
 - Portões: `portao` (lado de trás norte), `portao2` (espelho, oeste), `portaot` (visto de trás, sul), `portaot2` (espelho, leste). A porta sempre virada para o tabuleiro.
 
 ## Sons
 
-O Flow não gera bons efeitos sonoros. Os sons atuais são sintetizados no código (objeto `SND`) e a música é Greensleeves (domínio público). Para efeitos gerados por IA, a ferramenta avulsa indicada é o gerador de efeitos sonoros do ElevenLabs. Também dá para usar bancos de sons com licença livre (CC0), sempre anotando a origem.
+O Flow não gera bons efeitos sonoros. Os sons atuais são sintetizados no código e a música é Greensleeves (domínio público). `SINTE()` gera todos os sons prontos ao abrir o jogo (num Web Worker, para não travar a tela) e `SND` só toca: `SND.play('nome', atraso)`. Não criar notas ao vivo durante a partida: era isso que estourava o som no celular. Para sons novos, acrescente em `SINTE`. Sons que se repetem têm limite em `MIN`. Para efeitos gerados por IA, a ferramenta avulsa indicada é o gerador de efeitos sonoros do ElevenLabs. Também dá para usar bancos de sons com licença livre (CC0), sempre anotando a origem.
