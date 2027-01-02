@@ -37,16 +37,16 @@ Tudo está em um `<script>` grande. Os blocos principais:
 
 - `T` (terrenos e peças especiais), `DECK` (as 48 peças), `GUIA` (texto curto de cada peça), `ESP` (as peças especiais: texto, preço e dominós), `EnC` (encantos nas casas), `CURSE` (maldições: vêm só das ofertas mais baratas do mercado)
 - `LV` (os 16 níveis: tamanho, rodadas, portões, `str` = força, `map` opcional) e `CH` (capítulos)
-- `regions()`, `recompute()`, `fits()` / `canPlace()` (regras de encaixe, incluindo a das pontes), `allOpen()` / `bridgesOpen()` (caminho sempre aberto)
+- `regions()`, `recompute()`, `fits()` / `canPlace()` (regras de encaixe), `ponteOn()` (a ponte só liga depois que um lado dela tem peça), `r.riv` em `regions()` (terrenos iguais frente a frente no rio são uma região só), `colado()` (a catapulta não acerta as casas vizinhas), `allOpen()` / `bridgesOpen()` (caminho sempre aberto)
 - `waveSpec()` / `buildWave()` (como o reino inimigo vira ondas; a quantidade escala com o índice do nível `S.li`), `step()` (simulação da onda), `hit()`
 - `finishPick()` / `enemyPlace()` / `enemyScore()` (o inimigo escolhe e coloca peças)
-- `applyCurse()` + `maldicao()` / `curseDraw()` (a caveira voa da peça que trouxe a maldição até onde ela cai), `endWaveFx()` (efeitos de fim de onda: templo, mina, cristal), `mercado()` (presente do capítulo e loja entre níveis), `ofertas()`, `addSpecial()`
-- `S.hand`, `selectHand()`, `handUI()`, `handPop()` (mão de especiais: cada uma vale uma vez por nível, no lugar da peça da rodada); os bônus `r.x`, `r.sh`, `r.fs`, `r.rg`, `r.pr` são calculados em `regions()`
+- `applyCurse()` + `maldicao()` / `curseDraw()` (a caveira voa da peça que trouxe a maldição até onde ela cai), `endWaveFx()` (efeitos de fim de onda: templo, mina, cristal), `mercado()` (loja entre os níveis; não há peça especial grátis), `ofertas()`, `addSpecial()`
+- `S.hand`, `selectHand()`, `handUI()`, `handPop()` (mão de especiais: movimento extra, a qualquer hora do turno (`vez()`), sem gastar a escolha da rodada (`daRodada()`); cada uma vale 1 uso e sai do inventário na vitória, em `gastaEsp()`; quem perde o nível recebe de volta); os bônus `r.x`, `r.sh`, `r.fs`, `r.rg`, `r.pr` são calculados em `regions()`
 - `dock()` / `gearUI()` (lateral esquerda: engrenagem, mão, baú); `--sl` / `--sr` desviam da câmera do iPhone
 - Desenho: `isoBoard()`, `drawTile()`, `tileCell()`, `screenFx()`, `TM` (alturas de cada imagem isométrica), `ANI` (animações)
 - Interface: `ui()` = `ui0()` + `uiPost()`, `card()`, `overlay()`, `landIcons` (ícones do celular deitado, classe `body.land`)
-- Cenas: `cena('win'|'lose')` (vitória e queda do castelo, antes do papiro; `window.SEMCENA=1` pula nos testes), `abrirBau()` (baú), `elos()` / `drawElos()` (linhas de quem recebe o bônus da peça em foco)
-- Salvamento: `save` (localStorage), `inv()` (moedas, baús, peças especiais permanentes `spDeck`), `J()` (jornada)
+- Cenas: `cena('win'|'lose')` (vitória e queda do castelo, antes do papiro; `window.SEMCENA=1` pula nos testes), `abrirBau()` (baú: sorteia 3 prêmios de `PZ` e guarda o sorteio em `inv().bof`; o mercado vende só os de `PZM`), `maldHTML()` (explicação das maldições, na tela de inimigos), `elos()` / `drawElos()` (linhas de quem recebe o bônus da peça em foco)
+- Salvamento: `save` (localStorage), `inv()` (moedas, baús, peças especiais compradas `spDeck`), `J()` (jornada)
 - Para testes: `window.__rw` expõe `S`, `LV`, `newGame`, `canPlace`, `placeAt`, `startWave`, `step`, `inv`, `ofertas`, `novaEsp`, `addSpecial`, `selectHand` etc.
 
 Dividir o `index.html` em módulos é uma boa próxima tarefa, mas faça em etapas, com o robô rodando antes e depois para provar que nada mudou.

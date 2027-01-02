@@ -1,6 +1,6 @@
 """Robô joga a jornada inteira (16 níveis) com moedas e prêmios.
 Uso: python tools/sim/jornada.py <n_jornadas> <modo> [cfg_json]   (SEED0=101 troca as sementes; cfg ex. '{"FE":1.5}')
-  modo: none (sem prêmios) | boss (só baús do chefe) | presente (presente do capítulo, sem comprar) | mercado (presente do capítulo e compras de peças especiais)
+  modo: none (sem prêmios) | boss (só baús do chefe) | mercado (baús do chefe e compras de peças especiais)
 """
 import asyncio,json,sys,time,os
 from playwright.async_api import async_playwright
